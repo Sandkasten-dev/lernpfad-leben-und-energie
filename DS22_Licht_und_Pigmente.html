@@ -96,6 +96,7 @@ function txt(parent,x,y,s,attrs){const t=el('text',Object.assign({x:x,y:y},attrs
         <div class="btnrow" style="margin-top:10px"><button onclick="addPt0()">Messwert eintragen</button><button onclick="sweep0()">Ganzes Spektrum</button><button onclick="clr0()">Löschen</button></div>
       </div>
       <p class="hint">Gemessen wird, welcher Anteil des Lichts in der Lösung absorbiert wird. Je höher der Wert, desto weniger Licht kommt am Messgerät an.</p>
+      <p class="task"><b>Arbeitsblatt, Aufgabe 2:</b> Miss Chlorophyll a und die Carotinoide von 400 bis 700 nm in 25-nm-Schritten (jeweils „Messwert eintragen“). Wo sich die Werte stark ändern, miss dazwischen nach, bis du die Gipfel gefunden hast. Mach dann einen Screenshot, auf dem beide Farbstoffe zu sehen sind, und füge ihn auf dem Blatt ein.</p>
     </div>
   </div>
 </section>
@@ -117,7 +118,7 @@ function txt(parent,x,y,s,attrs){const t=el('text',Object.assign({x:x,y:y},attrs
         <label class="toggle"><input type="checkbox" id="ov" onchange="ovr()"> Absorptionsspektren einblenden</label>
       </div>
       <p class="hint">Alle Wellenlängen haben dieselbe Lichtstärke. Gezählt werden die O₂-Bläschen pro Minute, angegeben relativ zum Höchstwert.</p>
-      <p class="task" id="t1"><b>Vergleicht:</b> In welchen Bereichen liegt die Fotosyntheserate höher, als das Absorptionsspektrum von Chlorophyll a erwarten lässt? Erklärt den Unterschied.</p>
+      <p class="task" id="t1"><b>Hausaufgabe (Arbeitsblatt):</b> Miss die Fotosyntheserate bei fünf Wellenlängen und vergleiche mit Tabelle 1. Blende dann die Absorptionsspektren ein: Stimmt deine Erklärung aus Aufgabe 6?</p>
     </div>
   </div>
 </section>
@@ -134,7 +135,7 @@ function txt(parent,x,y,s,attrs){const t=el('text',Object.assign({x:x,y:y},attrs
         <div class="btnrow" style="margin-top:10px"><button onclick="egStart()">Bakterien zugeben</button></div>
       </div>
       <p class="hint">Engelmann (1882) beleuchtete eine fadenförmige Grünalge mit Licht, das ein Prisma in seine Farben zerlegt hatte. In das Wasser gab er Bakterien, die sich dorthin bewegen, wo viel Sauerstoff ist.</p>
-      <p class="task"><b>Wertet aus:</b> Beschreibt, wo sich die Bakterien sammeln. Begründet, was daraus über die Fotosyntheserate bei verschiedenen Wellenlängen folgt. Wozu dient der Versuch mit weißem Licht?</p>
+      <p class="task"><b>Arbeitsblatt, Aufgabe 4:</b> Prüfe deine Zeichnung in Abb. 4. Gib mit „Licht durch ein Prisma“ die Bakterien zu und mach nach etwa 10 Sekunden einen Screenshot. Wiederhole den Versuch mit weißem Licht: Wozu dient dieser Ansatz?</p>
     </div>
   </div>
 </section>
@@ -193,7 +194,7 @@ function draw0(){s0.innerHTML='';el('rect',{x:0,y:0,width:760,height:420,fill:'#
   const G=plot(s0,{x:70,y:168,w:650,h:180,yl:'Absorption (relativ)'});
   PTS0.forEach((pts,i)=>{if(i!==pig&&pts.length>3)pts.slice().sort((p,q)=>p[0]-q[0]).reduce((pr,p)=>{if(pr)el('line',{x1:G.X(pr[0]),y1:G.Y(pr[1]),x2:G.X(p[0]),y2:G.Y(p[1]),stroke:PIGS[i].c,'stroke-width':2,opacity:0.45},s0);return p;},null);});
   const cp=PTS0[pig].slice().sort((p,q)=>p[0]-q[0]);
-  cp.reduce((pr,p)=>{if(pr&&p[0]-pr[0]<=10)el('line',{x1:G.X(pr[0]),y1:G.Y(pr[1]),x2:G.X(p[0]),y2:G.Y(p[1]),stroke:P.c,'stroke-width':2.5},s0);return p;},null);
+  cp.reduce((pr,p)=>{if(pr&&p[0]-pr[0]<=30)el('line',{x1:G.X(pr[0]),y1:G.Y(pr[1]),x2:G.X(p[0]),y2:G.Y(p[1]),stroke:P.c,'stroke-width':2.5},s0);return p;},null);
   cp.forEach(p=>el('circle',{cx:G.X(p[0]),cy:G.Y(p[1]),r:4,fill:P.c},s0));
   el('line',{x1:G.X(l),y1:168,x2:G.X(l),y2:348,stroke:'#1B2A38','stroke-width':1.2,'stroke-dasharray':'4 3'},s0);
   let lx=150;PIGS.forEach((p,i)=>{if(!PTS0[i].length)return;el('line',{x1:lx,y1:405,x2:lx+24,y2:405,stroke:p.c,'stroke-width':3,opacity:i===pig?1:0.5},s0);txt(s0,lx+30,410,p.n,{'font-size':14,fill:p.c,'font-weight':700});lx+=170;});
