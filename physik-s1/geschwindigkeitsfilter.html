@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geschwindigkeitsfilter-Labor</title>
+<style>
+:root{--pet:#0195B9;--dark:#046F8A;--soft:#E7F4F8;--red:#C81420;--ink:#1B2A38;--muted:#5A6E7B;--edge:#C6D6DE;--field:#F6FAFC;--ok:#0B6650;--okbg:#E9F6F2;--warn:#B45309;--warnbg:#FDF3E1;--sand:#FCEEE8}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:Calibri,"Segoe UI",Carlito,Arial,sans-serif;font-size:18px;line-height:1.45}
+button,select,input{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:3px solid var(--pet);display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 16px}
+header .brand{font-family:Cambria,Georgia,serif;font-weight:700;color:var(--dark);font-size:20px;margin-right:auto}
+.tab{border:2px solid var(--edge);background:#fff;border-radius:22px;padding:6px 14px;cursor:pointer;font-weight:700;color:var(--muted);min-height:44px}
+.tab.on{background:var(--dark);border-color:var(--dark);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:14px 16px 60px}
+h1{font-family:Cambria,Georgia,serif;color:var(--dark);font-size:30px;line-height:1.15;margin:4px 0 10px}
+h2{font-family:Cambria,Georgia,serif;color:var(--dark);font-size:22px;margin:22px 0 8px}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.box{background:var(--soft);border-left:6px solid var(--pet);border-radius:10px;padding:10px 14px;margin:0 0 12px}
+.box.red{background:var(--sand);border-color:var(--red)}
+.box.ok{background:var(--okbg);border-color:var(--ok)}
+.box .lab{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dark)}
+.box.red .lab{color:var(--red)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--field);border:1px solid var(--edge);border-radius:14px;padding:12px 14px}
+.panel h3{margin:4px 0 6px;font-size:17px;color:var(--dark)}
+canvas{width:100%;height:auto;display:block;border:1px solid var(--edge);border-radius:14px;background:#fff;touch-action:manipulation}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.seg{border:2px solid var(--edge);background:#fff;border-radius:10px;padding:5px 10px;cursor:pointer;min-height:40px}
+.seg.on{border-color:var(--pet);background:var(--soft);font-weight:700;color:var(--dark)}
+input[type=range]{width:100%;accent-color:var(--pet);height:32px}
+.val{font-weight:700;color:var(--dark)}
+table.read{width:100%;border-collapse:collapse;font-size:16px}
+table.read td{padding:3px 4px;border-bottom:1px solid var(--edge)}
+table.read td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:15px;margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:14px;border-radius:7px;display:inline-block}
+.auftrag li{margin-bottom:6px}
+.card{background:var(--field);border:1px solid var(--edge);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.thead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.chip{font-size:13px;font-weight:700;border-radius:8px;padding:2px 9px;background:var(--soft);color:var(--dark)}
+.chip.k{background:var(--sand);color:var(--red)}
+.ans{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+.ans input{width:110px;padding:6px 8px;border:2px solid var(--edge);border-radius:8px;min-height:42px}
+.ans input.exp{width:96px}
+.btn{border:0;border-radius:10px;padding:8px 14px;background:var(--dark);color:#fff;font-weight:700;cursor:pointer;min-height:44px}
+.btn.alt{background:#fff;color:var(--dark);border:2px solid var(--dark)}
+.btn.help{background:#fff;color:var(--warn);border:2px solid var(--warn)}
+.btn:disabled{opacity:.45;cursor:default}
+.hint{background:var(--warnbg);border-left:5px solid var(--warn);border-radius:8px;padding:8px 12px;margin:8px 0}
+.hint b{color:var(--warn)}
+.fb{font-weight:700;margin-top:6px}
+.fb.good{color:var(--ok)}.fb.bad{color:var(--red)}
+.mc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.mc button{border:2px solid var(--edge);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px}
+.mc button.right{border-color:var(--ok);background:var(--okbg)}
+.mc button.wrong{border-color:var(--red);background:var(--sand)}
+.score{font-weight:700;color:var(--dark)}
+.fl-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:700px){.fl-opts{grid-template-columns:1fr}}
+.fl-opts button{border:3px solid var(--edge);background:#fff;border-radius:12px;padding:6px;cursor:pointer}
+.fl-opts button.right{border-color:var(--ok)}
+.fl-opts button.wrong{border-color:var(--red)}
+.fl-opts canvas{border:0}
+.small{font-size:15px;color:var(--muted)}
+sup,sub{line-height:0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Physik S1 · Geschwindigkeitsfilter</div>
+  <button class="tab on" data-tab="labor">1 Labor</button>
+  <button class="tab" data-tab="trainer">2 Rechentrainer</button>
+  <button class="tab" data-tab="feld">3 Feldlinien-Check</button>
+</header>
+<main>
+
+<!-- ===================== LABOR ===================== -->
+<section id="labor">
+  <div class="kicker">Labor · zu zweit · ca. 10 min</div>
+  <h1>Wie holt man nur die Elektronen mit 2 · 10<sup>7</sup> m/s aus dem Strahl?</h1>
+  <div class="box red"><div class="lab">Das Problem</div>
+  Ein Elektronenmikroskop liefert unscharfe Bilder, wenn die Elektronen im Strahl unterschiedlich schnell sind. Vor der Probe sitzt deshalb ein Filter ohne bewegliche Teile: ein Plattenkondensator, der zugleich in einem Magnetfeld liegt. Hinter dem Filter ist eine schmale Blende.</div>
+
+  <div class="grid">
+    <div>
+      <canvas id="lab" width="900" height="490"></canvas>
+      <div class="legend" id="legend"></div>
+      <div class="box" style="margin-top:12px">
+        <div class="lab">Ihr Auftrag</div>
+        <ol class="auftrag" style="margin:4px 0 0 18px;padding:0">
+          <li>Wählen Sie die Polung, die Richtung des Magnetfelds, U und B so, dass die <b>grünen Elektronen (2,0 · 10<sup>7</sup> m/s)</b> geradeaus durch die Blende fliegen. Notieren Sie Ihre Einstellung.</li>
+          <li>Beschreiben Sie, was mit den schnelleren und den langsameren Elektronen passiert. Begründen Sie mit den beiden Kräften.</li>
+          <li>Schalten Sie auf <b>Protonen</b> um, ohne sonst etwas zu ändern. Funktioniert der Filter auch für sie? Begründen Sie.</li>
+          <li>Verdoppeln Sie U und B gleichzeitig. Welche Geschwindigkeit kommt jetzt durch? Stellen Sie eine Regel auf.</li>
+        </ol>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <h3>Plattenkondensator</h3>
+        <div class="row" id="polung">
+          <button class="seg on" data-v="1">oben +, unten −</button>
+          <button class="seg" data-v="-1">oben −, unten +</button>
+        </div>
+        Spannung U = <span class="val" id="uVal"></span>
+        <input type="range" id="u" min="0" max="4000" step="50" value="1000">
+        <div class="small">Plattenabstand d = 4,0 cm</div>
+        <h3 style="margin-top:12px">Magnetfeld</h3>
+        <div class="row" id="bdir">
+          <button class="seg on" data-v="-1">⊗ in die Bildebene</button>
+          <button class="seg" data-v="1">⊙ aus der Bildebene</button>
+        </div>
+        Flussdichte B = <span class="val" id="bVal"></span>
+        <input type="range" id="b" min="0" max="5" step="0.1" value="1.0">
+        <h3 style="margin-top:12px">Teilchen</h3>
+        <div class="row" id="teil">
+          <button class="seg on" data-v="e">Elektronen</button>
+          <button class="seg" data-v="p">Protonen</button>
+        </div>
+        <div class="row" id="kraefte">
+          <button class="seg" data-v="1">Kraftpfeile zeigen</button>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <h3>Messwerte</h3>
+        <table class="read">
+          <tr><td>Feldstärke E = U/d</td><td id="rE"></td></tr>
+          <tr><td>F<sub>el</sub> = q · E</td><td id="rFel"></td></tr>
+          <tr><td>F<sub>L</sub> = q · v · B (für 2,0 · 10<sup>7</sup> m/s)</td><td id="rFL"></td></tr>
+          <tr><td>Durch die Blende</td><td id="rPass"></td></tr>
+        </table>
+        <p class="small" id="pNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TRAINER ===================== -->
+<section id="trainer" class="hidden">
+  <div class="kicker">Rechentrainer · neue Zahlen bei jedem Klick</div>
+  <h1>Rechnen mit neuen Zahlen</h1>
+  <div class="box"><div class="lab">So geht's</div>
+  Wählen Sie einen Aufgabentyp. Rechnen Sie im Heft und tragen Sie das Ergebnis als Zahl · 10<sup>n</sup> ein (Komma oder Punkt geht). Die Hilfen sind gestuft: erst Hilfe 1, dann Hilfe 2. Die Musterlösung ist die letzte Stufe. Toleranz: 2 %.</div>
+  <div class="row" id="ttyp"></div>
+  <div class="card" id="tcard"></div>
+  <p class="score" id="tscore"></p>
+</section>
+
+<!-- ===================== FELDLINIEN ===================== -->
+<section id="feld" class="hidden">
+  <div class="kicker">Feldlinien-Check · vier Runden</div>
+  <h1>Welches Feldlinienbild stimmt?</h1>
+  <div class="box"><div class="lab">So geht's</div>
+  Tippen Sie auf das richtige Bild. Prüfen Sie dabei immer drei Dinge: <b>Richtung der Pfeile</b>, <b>Form der Linien</b>, <b>Anfang und Ende der Linien</b>. Zeichnen Sie das richtige Bild danach einmal selbst ins Heft.</div>
+  <h2 id="flTitle"></h2>
+  <div class="fl-opts" id="flOpts"></div>
+  <div id="flFb"></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="flNext">Nächste Runde</button></div>
+</section>
+</main>
+
+<script>
+/* ---------- Tabs ---------- */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  ['labor','trainer','feld'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==t.dataset.tab));
+  if(t.dataset.tab==='feld'&&!flStarted){flStarted=true;flRound(0);}
+});
+const fmt=(x,d=2)=>{ if(x===0) return '0'; const e=Math.floor(Math.log10(Math.abs(x))); let m=x/Math.pow(10,e); m=Math.round(m*Math.pow(10,d))/Math.pow(10,d); if(Math.abs(m)>=10){m/=10;return fmt(m*Math.pow(10,e+1),d);} const ms=m.toFixed(d).replace('.',','); return e===0?ms:ms+' · 10<sup>'+(e<0?'−'+(-e):e)+'</sup>'; };
+
+/* ---------- Labor ---------- */
+const e0=1.602e-19, me=9.109e-31, mp=1.673e-27, d=0.04, L=0.08;
+const st={pol:1,bdir:-1,U:1000,B:1.0,teil:'e',arrows:false};
+const speeds=[1.0e7,1.5e7,2.0e7,2.5e7,3.0e7];
+const cols=['#7C3AED','#2563EB','#0B8A3E','#D97706','#C81420'];
+function seg(id,key,conv){document.querySelectorAll('#'+id+' .seg').forEach(b=>b.onclick=()=>{
+  if(id==='kraefte'){st.arrows=!st.arrows;b.classList.toggle('on',st.arrows);draw();return;}
+  document.querySelectorAll('#'+id+' .seg').forEach(x=>x.classList.toggle('on',x===b));st[key]=conv(b.dataset.v);draw();});}
+seg('polung','pol',Number);seg('bdir','bdir',Number);seg('teil','teil',String);seg('kraefte','arrows',String);
+const uIn=document.getElementById('u'), bIn=document.getElementById('b');
+uIn.oninput=()=>{st.U=+uIn.value;draw();}; bIn.oninput=()=>{st.B=+bIn.value;draw();};
+document.getElementById('legend').innerHTML=speeds.map((v,i)=>`<span><i style="background:${cols[i]}"></i><span>${(v/1e7).toFixed(1).replace('.',',')} · 10<sup>7</sup> m/s</span></span>`).join('');
+
+const cv=document.getElementById('lab'), cx=cv.getContext('2d');
+// geometry (px)
+const X0=150, X1=730, Ymid=235, GAP=280; const sx=(X1-X0)/L, sy=GAP/d; // px per m
+function simulate(v){
+  // returns array of points [x,y] in m, y=0 at middle; and status
+  const q = st.teil==='e'?-e0:e0;
+  const m = st.teil==='e'?me:mp/1000; // Protonen: Ablenkung 1000-fach vergroessert
+  const E=st.U/d; const Ey = -st.pol*E; // pol=1: oben + => E zeigt nach unten
+  const Bz = st.bdir*st.B*1e-3;
+  let x=0,y=0,vx=v,vy=0; const pts=[[x,y]]; const dt=L/v/600; let status='pass';
+  for(let i=0;i<4000;i++){
+    const ax=q*(vy*Bz)/m, ay=q*(Ey - vx*Bz)/m;
+    vx+=ax*dt; vy+=ay*dt; x+=vx*dt; y+=vy*dt; pts.push([x,y]);
+    if(Math.abs(y)>=d/2){status='plate';break;}
+    if(x>=L){ status=Math.abs(y)<=0.0008?'pass':'block'; break;}
+    if(x<0){status='back';break;}
+  }
+  return {pts,status};
+}
+function arrow(x1,y1,x2,y2,col,w=3){cx.strokeStyle=col;cx.fillStyle=col;cx.lineWidth=w;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();const a=Math.atan2(y2-y1,x2-x1);cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2-12*Math.cos(a-0.4),y2-12*Math.sin(a-0.4));cx.lineTo(x2-12*Math.cos(a+0.4),y2-12*Math.sin(a+0.4));cx.closePath();cx.fill();}
+function sub(a,b,x,y,col){cx.save();cx.textAlign='left';cx.fillStyle=col;cx.font='bold 18px Calibri,Arial';cx.fillText(a,x,y);const w=cx.measureText(a).width;cx.font='bold 13px Calibri,Arial';cx.fillText(b,x+w+1,y+5);cx.restore();}
+function draw(){
+  document.getElementById('uVal').textContent=st.U.toLocaleString('de-DE')+' V';
+  document.getElementById('bVal').textContent=st.B.toFixed(1).replace('.',',')+' mT';
+  cx.clearRect(0,0,cv.width,cv.height);
+  // B field region
+  if(st.B>0){cx.fillStyle='rgba(1,149,185,0.07)';cx.fillRect(X0,Ymid-GAP/2,X1-X0,GAP);
+    cx.strokeStyle='rgba(4,111,138,0.45)';cx.fillStyle='rgba(4,111,138,0.45)';cx.lineWidth=1.5;
+    for(let gx=X0+30;gx<X1;gx+=58)for(let gy=Ymid-GAP/2+28;gy<Ymid+GAP/2;gy+=56){
+      cx.beginPath();cx.arc(gx,gy,8,0,2*Math.PI);cx.stroke();
+      if(st.bdir<0){cx.beginPath();cx.moveTo(gx-5,gy-5);cx.lineTo(gx+5,gy+5);cx.moveTo(gx+5,gy-5);cx.lineTo(gx-5,gy+5);cx.stroke();}
+      else{cx.beginPath();cx.arc(gx,gy,2.5,0,2*Math.PI);cx.fill();}
+    }}
+  // E field lines (thin)
+  if(st.U>0){cx.strokeStyle='rgba(200,20,32,0.25)';cx.lineWidth=1;for(let gx=X0+59;gx<X1;gx+=58){cx.beginPath();cx.moveTo(gx,Ymid-GAP/2);cx.lineTo(gx,Ymid+GAP/2);cx.stroke();}}
+  // plates
+  cx.fillStyle='#8A99A6';cx.fillRect(X0,Ymid-GAP/2-14,X1-X0,14);cx.fillRect(X0,Ymid+GAP/2,X1-X0,14);
+  cx.font='bold 30px Calibri,Arial';cx.textAlign='center';
+  if(st.U>0){cx.fillStyle=st.pol>0?'#C81420':'#1D4ED8';cx.fillText(st.pol>0?'+':'−',X0-22,Ymid-GAP/2+2);
+    cx.fillStyle=st.pol>0?'#1D4ED8':'#C81420';cx.fillText(st.pol>0?'−':'+',X0-22,Ymid+GAP/2+14);}
+  // source
+  cx.fillStyle='#1B2A38';cx.fillRect(30,Ymid-22,70,44);cx.fillStyle='#fff';cx.font='bold 14px Calibri,Arial';cx.fillText('Quelle',65,Ymid+5);
+  cx.strokeStyle='#1B2A38';cx.lineWidth=2;cx.beginPath();cx.moveTo(100,Ymid);cx.lineTo(X0,Ymid);cx.stroke();
+  // Blende
+  const bx=X1+50; cx.fillStyle='#1B2A38';cx.fillRect(bx,Ymid-GAP/2-14,10,GAP/2+14-6);cx.fillRect(bx,Ymid+6,10,GAP/2+8);
+  cx.font='14px Calibri,Arial';cx.fillStyle='#5A6E7B';cx.fillText('Blende',bx+5,Ymid+GAP/2+40);
+  cx.fillText('Filter: 8 cm lang',(X0+X1)/2,Ymid+GAP/2+40);
+  // trajectories
+  const res=speeds.map(v=>simulate(v));
+  res.forEach((r,i)=>{cx.strokeStyle=cols[i];cx.lineWidth=i===2?4:2.5;cx.beginPath();
+    r.pts.forEach((p,k)=>{const px=X0+p[0]*sx, py=Ymid-p[1]*sy; k?cx.lineTo(px,py):cx.moveTo(px,py);});
+    if(r.status!=='plate'&&r.pts.length>2){const p=r.pts[r.pts.length-1],q2=r.pts[r.pts.length-2];const sl=(p[1]-q2[1])/(p[0]-q2[0]);
+      const yb=p[1]+sl*((bx-X0)/sx-p[0]); const through=Math.abs(yb)<=0.0008/1; 
+      if(r.status==='pass'){cx.lineTo(bx+120,Ymid-(p[1]+sl*((bx+120-X0)/sx-p[0]))*sy);} else {cx.lineTo(bx,Ymid-yb*sy);} }
+    cx.stroke();});
+  // forces at entrance for v=2e7
+  const E=st.U/d, q=e0; const Fel=q*E, FL=q*2e7*st.B*1e-3;
+  if(st.arrows){const sgn=st.teil==='e'?-1:1;
+    const fElDir = sgn*(-st.pol); const dirL = sgn*(-1)*st.bdir; const mx=Math.max(Fel,FL,1e-30);
+    const px=X0+70; cx.fillStyle='#0B8A3E';cx.beginPath();cx.arc(px,Ymid,7,0,2*Math.PI);cx.fill();
+    cx.font='bold 17px Calibri,Arial';cx.textAlign='left';
+    if(Fel>0){const l=100*Fel/mx;arrow(px-6,Ymid,px-6,Ymid-fElDir*l,'#C81420',4);cx.fillStyle='#C81420';cx.textAlign='right';sub('F','el',px-30,Ymid-fElDir*l*0.6,'#C81420');}
+    if(FL>0){const l=100*FL/mx;arrow(px+6,Ymid,px+6,Ymid-dirL*l,'#046F8A',4);cx.fillStyle='#046F8A';cx.textAlign='left';sub('F','L',px+14,Ymid-dirL*l*0.6,'#046F8A');}
+    cx.textAlign='center';cx.fillStyle='#5A6E7B';cx.font='13px Calibri,Arial';cx.fillText('Kräfte auf ein grünes Teilchen (2,0 · 10⁷ m/s)',(X0+X1)/2,Ymid+GAP/2+58);}
+  // readouts
+  document.getElementById('rE').innerHTML=fmt(E)+' V/m';
+  document.getElementById('rFel').innerHTML=fmt(Fel)+' N';
+  document.getElementById('rFL').innerHTML=fmt(FL)+' N';
+  const pass=res.map((r,i)=>r.status==='pass'?(speeds[i]/1e7).toFixed(1).replace('.',','):null).filter(x=>x);
+  document.getElementById('rPass').innerHTML=pass.length?pass.join(' und ')+' · 10<sup>7</sup> m/s':'keine';
+  document.getElementById('pNote').textContent=st.teil==='p'?'Protonen sind 1836-mal schwerer als Elektronen. Damit man ihre Ablenkung überhaupt sieht, ist sie hier 1000-fach vergrößert gezeichnet.':'';
+}
+draw();
+
+/* ---------- Trainer ---------- */
+const R=(a,b,s)=>{const n=Math.round((a+Math.random()*(b-a))/s)*s;return +n.toFixed(6);};
+const dez=(x,n=1)=>x.toFixed(n).replace('.',',');
+function sci(x){const e=Math.floor(Math.log10(Math.abs(x)));return [x/Math.pow(10,e),e];}
+const k=8.988e9;
+const types=[
+ {id:'coul',name:'Coulomb: Abstand',gen(){const q1=R(1,9,1),e1=-7,q2=R(1,9,1),e2=-6; const r=R(0.2,0.9,0.05); const F=k*q1*Math.pow(10,e1)*q2*Math.pow(10,e2)/(r*r);const Fr=+F.toPrecision(2);const rr=Math.sqrt(k*q1*1e-7*q2*1e-6/Fr);
+   return{text:`Zwei geladene Kugeln stoßen sich mit der Kraft F = ${fmt(Fr)} N ab. Ihre Ladungen sind Q<sub>1</sub> = ${q1} · 10<sup>−7</sup> C und Q<sub>2</sub> = ${q2} · 10<sup>−6</sup> C. Berechnen Sie den Abstand der Kugeln.`,ans:rr,unit:'m',
+   h1:'Gesucht ist r. Welche Formel aus dem Formelkasten enthält Kraft, beide Ladungen und den Abstand?',
+   h2:'F = 1/(4πε<sub>0</sub>) · Q<sub>1</sub>·Q<sub>2</sub>/r². Mit r² multiplizieren und durch F teilen: r² = Q<sub>1</sub>·Q<sub>2</sub>/(4πε<sub>0</sub>·F). Zum Schluss die Wurzel ziehen. Tipp: 1/(4πε<sub>0</sub>) ≈ 8,99 · 10<sup>9</sup> Vm/(As).',
+   sol:`r = √(Q<sub>1</sub>·Q<sub>2</sub>/(4πε<sub>0</sub>·F)) = √(${q1}·10<sup>−7</sup> C · ${q2}·10<sup>−6</sup> C · 8,99·10<sup>9</sup> Vm/(As) / ${fmt(Fr)} N) ≈ <b>${dez(rr,2)} m</b>`};}},
+ {id:'E',name:'Feldstärke im Kondensator',gen(){const U=R(500,8000,500),dc=R(1,6,0.5);const E=U/(dc/100);
+   return{text:`An einem Plattenkondensator mit dem Plattenabstand d = ${dez(dc)} cm liegt die Spannung U = ${U.toLocaleString('de-DE')} V. Berechnen Sie die elektrische Feldstärke im Inneren.`,ans:E,unit:'V/m',
+   h1:'Im Formelkasten steht eine Formel für die Feldstärke im Kondensator. Achtung bei der Einheit des Abstands.',
+   h2:'E = U/d. Den Abstand vorher in Meter umrechnen: 1 cm = 0,01 m.',
+   sol:`E = U/d = ${U.toLocaleString('de-DE')} V / ${String(dc/100).replace('.',',')} m = <b>${fmt(E)} V/m</b>`};}},
+ {id:'Fel',name:'Kraft auf ein Elektron',gen(){const U=R(500,8000,500),dc=R(1,6,0.5);const E=U/(dc/100);const F=e0*E;
+   return{text:`Ein Elektron befindet sich in einem Plattenkondensator (U = ${U.toLocaleString('de-DE')} V, d = ${dez(dc)} cm). Berechnen Sie die Kraft, die auf das Elektron wirkt.`,ans:F,unit:'N',
+   h1:'Zwei Schritte: erst die Feldstärke, dann die Kraft. Welche Ladung hat ein Elektron?',
+   h2:'E = U/d (d in m), dann F = q · E mit q = e = 1,6 · 10<sup>−19</sup> C. Das Vorzeichen spielt für den Betrag keine Rolle.',
+   sol:`E = ${U.toLocaleString('de-DE')} V / ${String(dc/100).replace('.',',')} m = ${fmt(E)} V/m<br>F = e · E = 1,6 · 10<sup>−19</sup> C · ${fmt(E)} V/m = <b>${fmt(F)} N</b>`};}},
+ {id:'FL',name:'Lorentzkraft',gen(){const v=R(1,6,0.1),B=R(1,9,0.5);const F=e0*v*1e7*B*1e-3;
+   return{text:`Ein Elektron fliegt mit v = ${dez(v)} · 10<sup>7</sup> m/s senkrecht zu den Feldlinien in ein Magnetfeld mit B = ${dez(B)} mT. Berechnen Sie die Lorentzkraft.`,ans:F,unit:'N',
+   h1:'Welche Formel im Formelkasten enthält v und B? Was bedeutet „senkrecht“ für den Winkel?',
+   h2:'F<sub>L</sub> = q · v · B · sin(α). Senkrecht heißt α = 90°, also sin(α) = 1. B in Tesla umrechnen: 1 mT = 10<sup>−3</sup> T.',
+   sol:`F<sub>L</sub> = e · v · B = 1,6 · 10<sup>−19</sup> C · ${dez(v)} · 10<sup>7</sup> m/s · ${dez(B)} · 10<sup>−3</sup> T = <b>${fmt(F)} N</b>`};}},
+ {id:'vf',name:'Filter: welche Geschwindigkeit?',gen(){const U=R(500,6000,250),dc=R(1,5,0.5),B=R(1,9,0.5);const E=U/(dc/100);const v=E/(B*1e-3);
+   return{text:`In einem Geschwindigkeitsfilter liegt am Kondensator U = ${U.toLocaleString('de-DE')} V bei d = ${dez(dc)} cm. Das Magnetfeld hat B = ${dez(B)} mT. Berechnen Sie die Geschwindigkeit der Elektronen, die geradeaus durch die Blende fliegen.`,ans:v,unit:'m/s',
+   h1:'Geradeaus fliegt ein Elektron nur, wenn sich zwei Kräfte genau aufheben. Welche?',
+   h2:'F<sub>el</sub> = F<sub>L</sub> → e · E = e · v · B. Die Ladung kürzt sich: v = E/B. E vorher mit E = U/d berechnen.',
+   sol:`E = U/d = ${fmt(E)} V/m<br>e · E = e · v · B ⇒ v = E/B = ${fmt(E)} V/m / ${dez(B)} · 10<sup>−3</sup> T = <b>${fmt(v)} m/s</b>`};}},
+ {id:'Bf',name:'Filter: welches Magnetfeld?',gen(){const U=R(1000,6000,500),dc=R(2,5,0.5),v=R(1,5,0.5);const E=U/(dc/100);const B=E/(v*1e7);
+   return{text:`Ein Geschwindigkeitsfilter (U = ${U.toLocaleString('de-DE')} V, d = ${dez(dc)} cm) soll nur Elektronen mit v = ${dez(v)} · 10<sup>7</sup> m/s durchlassen. Berechnen Sie die nötige magnetische Flussdichte in Tesla.`,ans:B,unit:'T',
+   h1:'Auch hier müssen sich elektrische Kraft und Lorentzkraft aufheben.',
+   h2:'e · E = e · v · B ⇒ B = E/v. E mit U/d berechnen (d in m).',
+   sol:`E = U/d = ${fmt(E)} V/m<br>B = E/v = ${fmt(E)} V/m / ${dez(v)} · 10<sup>7</sup> m/s = <b>${fmt(B)} T</b> (= ${dez(B*1000,2)} mT)`};}},
+ {id:'dir',name:'Richtungen bestimmen',mc:true,gen(){
+   const variant=Math.floor(Math.random()*4);
+   if(variant<2){const pol=Math.random()<0.5?1:-1; const part=variant===0?'Elektron':'Proton';
+     // electron/proton moving right; plate polarity given; which B direction?
+     const sgn=part==='Elektron'?-1:1; const fEl=sgn*(-pol); // up=+1
+     // need F_L = -fEl ; F_L dir = sgn*(-1)*bdir  => bdir = -fEl/(sgn*-1)= fEl/sgn
+     const bdir=(-fEl)/(sgn*(-1)); const right=bdir<0?'⊗ in die Bildebene':'⊙ aus der Bildebene';
+     return{text:`Ein ${part} fliegt von links nach rechts in einen Geschwindigkeitsfilter. Die <b>${pol>0?'obere':'untere'} Platte ist positiv</b>. Wohin muss das Magnetfeld zeigen, damit das ${part} geradeaus fliegen kann?`,opts:['⊗ in die Bildebene','⊙ aus der Bildebene'],right,
+     h1:`Bestimmen Sie zuerst die Richtung der elektrischen Kraft. ${part==='Elektron'?'Elektronen werden von der positiven Platte angezogen.':'Protonen werden von der positiven Platte abgestoßen.'}`,
+     h2:`Die Lorentzkraft muss genau entgegengesetzt zeigen. Drei-Finger-Regel: ${part==='Elektron'?'linke Hand (negative Ladung)':'rechte Hand (positive Ladung)'} – Daumen nach rechts (v), Mittelfinger in Richtung der Lorentzkraft. Wohin zeigt der Zeigefinger?`,
+     sol:`Elektrische Kraft: ${fEl>0?'nach oben':'nach unten'}. Lorentzkraft muss also ${fEl>0?'nach unten':'nach oben'} zeigen. ${part==='Elektron'?'Linke':'Rechte'} Hand: Daumen rechts, Mittelfinger ${fEl>0?'unten':'oben'} ⇒ Zeigefinger <b>${right}</b>.`};}
+   else{const bdir=Math.random()<0.5?-1:1; const part=variant===2?'Elektron':'Proton'; const sgn=part==='Elektron'?-1:1;
+     const fL=sgn*(-1)*bdir; const right=fL>0?'nach oben':'nach unten';
+     return{text:`Hinter der Blende fliegt ein ${part} von links nach rechts in ein Magnetfeld, das <b>${bdir<0?'in die Bildebene hinein (⊗)':'aus der Bildebene heraus (⊙)'}</b> zeigt. In welche Richtung krümmt sich seine Bahn?`,opts:['nach oben','nach unten'],right,
+     h1:`Die Lorentzkraft zeigt zum Mittelpunkt der Kreisbahn. Bestimmen Sie also ihre Richtung am Eintrittspunkt.`,
+     h2:`${part==='Elektron'?'Linke Hand (negative Ladung)':'Rechte Hand (positive Ladung)'}: Daumen nach rechts (v), Zeigefinger ${bdir<0?'in die Bildebene':'aus der Bildebene'} (B). Der Mittelfinger zeigt die Kraft.`,
+     sol:`Die Lorentzkraft zeigt am Eintritt <b>${right}</b>. Sie steht immer senkrecht zur Geschwindigkeit und wirkt als Radialkraft: Das ${part} beschreibt einen Kreisbogen ${right}, der Betrag der Geschwindigkeit bleibt gleich.`};}
+ }}
+];
+let cur=null,curT=types[0],stage=0,score={ok:0,n:0};
+const tt=document.getElementById('ttyp');
+tt.innerHTML=types.map((t,i)=>`<button class="seg${i?'':' on'}" data-i="${i}">${t.name}</button>`).join('');
+tt.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{tt.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x===b));curT=types[+b.dataset.i];newTask();});
+function parseNum(s){s=(s||'').trim().replace(',','.').replace('−','-');return s===''?NaN:Number(s);}
+function newTask(){cur=curT.gen();stage=0;renderTask();}
+function renderTask(){
+  const c=document.getElementById('tcard');
+  let h=`<div class="thead"><span class="chip">${curT.name}</span></div><p>${cur.text}</p>`;
+  if(curT.mc){h+=`<div class="mc">${cur.opts.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div>`;}
+  else{h+=`<div class="ans">Ergebnis: <input id="am" inputmode="decimal" placeholder="z. B. 2,5"> · 10 hoch <input id="ae" class="exp" inputmode="numeric" placeholder="z. B. −14"> ${cur.unit} <button class="btn" id="chk">Prüfen</button></div>`;}
+  h+=`<div id="fb"></div><div id="hints"></div><div class="row" style="margin-top:8px"><button class="btn help" id="hb">${stage===0?'Hilfe 1':stage===1?'Hilfe 2':'Musterlösung'}</button><button class="btn alt" id="nb">Neue Aufgabe</button></div>`;
+  c.innerHTML=h;
+  document.getElementById('nb').onclick=newTask;
+  const hb=document.getElementById('hb');
+  hb.onclick=()=>{stage++;showHints();hb.textContent=stage===1?'Hilfe 2':stage===2?'Musterlösung':'Musterlösung';if(stage>=3)hb.disabled=true;};
+  if(curT.mc){c.querySelectorAll('.mc button').forEach(b=>b.onclick=()=>{const ok=b.dataset.o===cur.right;b.classList.add(ok?'right':'wrong');score.n++;if(ok)score.ok++;fbk(ok);});}
+  else{document.getElementById('chk').onclick=()=>{const m=parseNum(document.getElementById('am').value),ex=parseNum(document.getElementById('ae').value||'0');
+    if(isNaN(m)){fbkTxt('Bitte eine Zahl eintragen.',false);return;} const val=m*Math.pow(10,isNaN(ex)?0:ex); const ok=Math.abs(val-cur.ans)/Math.abs(cur.ans)<=0.02; score.n++;if(ok)score.ok++;fbk(ok,val);};}
+  updScore();
+}
+function showHints(){let h='';if(stage>=1)h+=`<div class="hint"><b>Hilfe 1:</b> ${cur.h1}</div>`;if(stage>=2)h+=`<div class="hint"><b>Hilfe 2:</b> ${cur.h2}</div>`;if(stage>=3)h+=`<div class="hint" style="border-color:var(--ok);background:var(--okbg)"><b style="color:var(--ok)">Musterlösung:</b><br>${cur.sol}</div>`;document.getElementById('hints').innerHTML=h;}
+function fbkTxt(t,ok){document.getElementById('fb').innerHTML=`<div class="fb ${ok?'good':'bad'}">${t}</div>`;}
+function fbk(ok,val){
+  if(ok) fbkTxt('Richtig! Erklären Sie sich jetzt gegenseitig den Weg – dann „Neue Aufgabe“.',true);
+  else if(val!==undefined && Math.abs(Math.log10(Math.abs(val/cur.ans))-Math.round(Math.log10(Math.abs(val/cur.ans))))<0.009 && Math.round(Math.log10(Math.abs(val/cur.ans)))!==0) fbkTxt('Die Ziffern stimmen, aber die Zehnerpotenz nicht. Prüfen Sie die Einheiten (cm → m, mT → T).',false);
+  else fbkTxt('Noch nicht. Prüfen Sie Ihren Weg oder holen Sie sich die nächste Hilfe.',false);
+  updScore();
+}
+function updScore(){document.getElementById('tscore').textContent=score.n?`Richtig: ${score.ok} von ${score.n}`:'';}
+newTask();
+
+/* ---------- Feldlinien ---------- */
+let flStarted=false, flIdx=0;
+const rounds=[
+ {t:'Zwei positive Ladungen',charges:[[-1,0,1],[1,0,1]]},
+ {t:'Zwei negative Ladungen',charges:[[-1,0,-1],[1,0,-1]]},
+ {t:'Eine positive und eine negative Ladung',charges:[[-1,0,1],[1,0,-1]]},
+ {t:'Plattenkondensator, Innen- und Außenraum',plate:true}
+];
+function plateCharges(){const a=[];for(let i=0;i<=40;i++){const x=-1.5+3*i/40;a.push([x,0.6,1]);a.push([x,-0.6,-1]);}return a;}
+function field(ch,x,y){let ex=0,ey=0;for(const [cxq,cyq,q] of ch){const dx=x-cxq,dy=y-cyq,r2=dx*dx+dy*dy;const r=Math.sqrt(r2);const f=q/(r2*r+1e-6);ex+=f*dx;ey+=f*dy;}return[ex,ey];}
+function traceLines(ch,starts,dirSign){const lines=[];for(const s of starts){let [x,y]=s;const pts=[[x,y]];for(let i=0;i<900;i++){const [ex,ey]=field(ch,x,y);const n=Math.hypot(ex,ey);if(n===0)break;x+=dirSign*0.012*ex/n;y+=dirSign*0.012*ey/n;pts.push([x,y]);if(Math.abs(x)>3.2||Math.abs(y)>2.2)break;if(ch.some(c=>Math.hypot(x-c[0],y-c[1])<0.06&&c[2]*dirSign<0))break;}lines.push(pts);}return lines;}
+function computeLines(r){
+  if(r.plate){return{lines:[]};const ch=plateCharges();const st=[];for(let i=0;i<9;i++)st.push([-1.4+2.8*i/8,0.57]);for(let i=0;i<5;i++){st.push([-1.5-0.02,0.62+0.0*i]);}
+    const starts=[];for(let i=0;i<11;i++)starts.push([-1.45+2.9*i/10,0.56]);for(let a=0;a<6;a++){const ang=Math.PI/2+0.25+a*0.42;starts.push([-1.5+0.07*Math.cos(ang),0.6+0.07*Math.sin(ang)]);starts.push([1.5-0.07*Math.cos(ang),0.6+0.07*Math.sin(ang)]);}
+    return{ch,lines:traceLines(ch,starts,1)};}
+  const ch=r.charges;const starts=[];const src=ch.filter(c=>c[2]>0).length?ch.filter(c=>c[2]>0):ch;const sign=ch.some(c=>c[2]>0)?1:-1;
+  for(const c of src)for(let a=0;a<14;a++){const ang=a*2*Math.PI/14+0.11;starts.push([c[0]+0.08*Math.cos(ang),c[1]+0.08*Math.sin(ang)]);}
+  return{ch,lines:traceLines(ch,starts,sign),sign};
+}
+function drawFL(canvas,r,lines,{reverse=false,straightPlate=false}={}){
+  const g=canvas.getContext('2d');const W=canvas.width,H=canvas.height;g.clearRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  const S=r.plate?W/4.0:W/6.4, ox=W/2, oy=H/2; const P=(x,y)=>[ox+x*S,oy-y*S];
+  g.lineWidth=1.6;g.strokeStyle='#046F8A';g.fillStyle='#046F8A';
+  for(const ln of lines){if(ln.length<3)continue;g.beginPath();ln.forEach((p,i)=>{const [a,b]=P(p[0],p[1]);i?g.lineTo(a,b):g.moveTo(a,b);});g.stroke();
+    const m=Math.floor(ln.length*(r.plate?0.5:0.35));if(m+1<ln.length){let [x1,y1]=P(...ln[m]),[x2,y2]=P(...ln[m+1]);let dirS=(r.sign===-1?-1:1)*(reverse?-1:1);const a=Math.atan2((y2-y1)*dirS,(x2-x1)*dirS);g.beginPath();g.moveTo(x1+7*Math.cos(a),y1+7*Math.sin(a));g.lineTo(x1-6*Math.cos(a-0.5),y1-6*Math.sin(a-0.5));g.lineTo(x1-6*Math.cos(a+0.5),y1-6*Math.sin(a+0.5));g.closePath();g.fill();}}
+  if(r.plate){g.fillStyle='#8A99A6';let [a,b]=P(-1.5,0.66);g.fillRect(a,b,3*S,0.1*S);[a,b]=P(-1.5,-0.56);g.fillRect(a,b,3*S,0.1*S);
+    g.font='bold 20px Calibri,Arial';g.fillStyle='#C81420';[a,b]=P(-1.75,0.55);g.fillText('+',a,b);g.fillStyle='#1D4ED8';[a,b]=P(-1.75,-0.72);g.fillText('−',a,b);}
+  else for(const c of r.charges){const [a,b]=P(c[0],c[1]);g.beginPath();g.arc(a,b,13,0,2*Math.PI);g.fillStyle=c[2]>0?'#C81420':'#1D4ED8';g.fill();g.fillStyle='#fff';g.font='bold 18px Calibri,Arial';g.textAlign='center';g.fillText(c[2]>0?'+':'−',a,b+6);g.textAlign='start';}
+}
+function flRound(i){
+  flIdx=i%rounds.length;const r=rounds[flIdx];document.getElementById('flTitle').textContent=`Runde ${flIdx+1} von 4: ${r.t}`;document.getElementById('flFb').innerHTML='';
+  const good=computeLines(r);let opts;
+  if(r.plate){
+    const inner=[],edge=[],fan=[];const N=40;
+    for(let k2=0;k2<9;k2++){const x=-1.3+2.6*k2/8;const ln=[],lf=[];for(let t=0;t<=N;t++){const y=0.56-1.12*t/N;ln.push([x,y]);lf.push([x*(1-0.65*t/N),y]);}inner.push(ln);fan.push(lf);}
+    for(const sgnx of [-1,1])for(const bb of [0.12,0.28]){const ln=[];for(let t=0;t<=N;t++){ln.push([sgnx*(1.5+bb*Math.sin(Math.PI*t/N)),0.56-1.12*t/N]);}edge.push(ln);}
+    const goodPl=inner.concat(edge);
+    opts=[{lines:goodPl,ok:true,why:'Richtig: Innen parallele Linien mit gleichem Abstand (homogenes Feld), von + nach −. Am Rand wölben sich die Linien nach außen (Randfeld), weiter außen ist das Feld fast null.'},
+          {lines:goodPl,rev:true,ok:false,why:'Die Form stimmt, aber die Pfeile zeigen von − nach +. Feldlinien zeigen immer von + nach −.'},
+          {lines:fan,ok:false,why:'Innen laufen die Linien zusammen und werden nach unten dichter. Im Kondensator ist das Feld aber homogen: parallel, gleicher Abstand. Außerdem fehlt das Randfeld.'}];
+  } else {
+    const wrongSet = r.charges[0][2]===r.charges[1][2] ? computeLines({charges:[[-1,0,1],[1,0,-1]]}) : computeLines({charges:[[-1,0,1],[1,0,1]]});
+    const sameSign=r.charges[0][2]===r.charges[1][2];
+    opts=[{lines:good.lines,ok:true,why:sameSign?`Richtig: Gleichnamige Ladungen – die Linien weichen sich aus, zwischen den Ladungen entsteht ein feldfreier Punkt. Pfeile ${r.charges[0][2]>0?'weg von den positiven Ladungen':'hin zu den negativen Ladungen'}.`:'Richtig: Dipolfeld – die Linien laufen von der positiven zur negativen Ladung.'},
+          {lines:good.lines,rev:true,ok:false,why:'Die Form stimmt, aber die Pfeile sind falsch herum. Feldlinien beginnen bei + und enden bei −.'},
+          {lines:wrongSet.lines,sign:wrongSet.sign,ok:false,why:sameSign?'Das ist das Bild für zwei UNGLEICHNAMIGE Ladungen (Dipol). Gleichnamige Ladungen stoßen sich ab – ihre Feldlinien verbinden sie nicht.':'Das ist das Bild für zwei GLEICHNAMIGE Ladungen. Bei + und − laufen die Linien von einer Ladung zur anderen.'}];
+  }
+  opts.sort(()=>Math.random()-0.5);
+  const box=document.getElementById('flOpts');box.innerHTML='';
+  opts.forEach((o,j)=>{const b=document.createElement('button');const c=document.createElement('canvas');c.width=420;c.height=280;b.appendChild(c);box.appendChild(b);
+    const rr=Object.assign({},r);if(o.sign!==undefined)rr.sign=o.sign;else rr.sign=good.sign;
+    drawFL(c,rr,o.lines,{reverse:!!o.rev});
+    b.onclick=()=>{box.querySelectorAll('button').forEach((x,i)=>x.classList.remove('right','wrong'));b.classList.add(o.ok?'right':'wrong');document.getElementById('flFb').innerHTML=`<div class="box ${o.ok?'ok':'red'}"><div class="lab">${o.ok?'Stimmt':'Noch nicht'}</div>${o.why}</div>`;};});
+}
+document.getElementById('flNext').onclick=()=>flRound(flIdx+1);
+</script>
+</body>
+</html>
