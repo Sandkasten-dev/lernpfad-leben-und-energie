@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS 22 · Licht und Pigmente</title>
+<style>
+  :root{
+    --deep:#065A82; --coral:#B4431F; --green:#0B6650; --ink:#1B2A38; --muted:#5A6E7B;
+    --soft:#EAF2F6; --sand:#FCEEE8; --mint:#E9F6F2; --edge:#C6D6DE; --field:#F6FAFC;
+    --enzym:#8DB83A; --gelb:#F2C230; --violett:#6B4E9B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);font-family:Calibri,"Segoe UI",Carlito,Arial,sans-serif;}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:3px solid var(--deep);flex-wrap:wrap}
+  .kicker{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+  h1{font-family:Cambria,Georgia,serif;color:var(--deep);font-size:28px;margin:0}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tabs button{font:inherit;font-size:17px;font-weight:700;padding:8px 16px;border-radius:10px;border:2px solid var(--deep);background:#fff;color:var(--deep);cursor:pointer}
+  .tabs button.on{background:var(--deep);color:#fff}
+  main{padding:16px 24px 24px}
+  .panel{display:none}
+  .panel.on{display:block}
+  .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--field);border:1px solid var(--edge);border-radius:14px;padding:14px 16px}
+  .ctrl{display:flex;flex-direction:column;gap:12px}
+  label.big,.big{font-weight:700;font-size:18px;color:var(--deep)}
+  input[type=range]{width:100%;height:28px;accent-color:var(--deep)}
+  .scale{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-top:-6px}
+  .toggle{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;cursor:pointer}
+  .toggle input{width:22px;height:22px;accent-color:var(--green)}
+  .bars{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  .bar{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:10px;font-size:16px}
+  .track{height:20px;background:#fff;border:1px solid var(--edge);border-radius:10px;overflow:hidden}
+  .fill{height:100%;width:0;border-radius:10px;transition:width .15s linear}
+  .val{text-align:right;font-weight:700}
+  .status{font-size:18px;font-weight:700;padding:10px 14px;border-radius:10px;margin-top:8px;background:var(--soft);color:var(--deep);min-height:44px}
+  .status.warn{background:var(--sand);color:var(--coral)}
+  .status.ok{background:var(--mint);color:var(--green)}
+  .hint{font-size:15px;color:var(--muted);line-height:1.35;margin:0}
+  .task{background:var(--mint);border-left:5px solid var(--green);border-radius:8px;padding:10px 14px;font-size:16px;line-height:1.4}
+  .task b{color:var(--green)}
+  svg text{font-family:Calibri,"Segoe UI",Carlito,Arial,sans-serif}
+  canvas{width:100%;display:block;background:#fff;border:1px solid var(--edge);border-radius:10px}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+  .btnrow button,button.act{font:inherit;font-size:16px;font-weight:700;padding:8px 14px;border-radius:9px;border:2px solid var(--deep);background:#fff;color:var(--deep);cursor:pointer}
+  .btnrow button:hover,button.act:hover{background:var(--soft)}
+  .btnrow button.on{background:var(--deep);color:#fff}
+  .btnrow button:disabled{opacity:.4;cursor:default}
+  .btnrow button.coral{border-color:var(--coral);color:var(--coral)}
+  .counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+  .cnt{background:#fff;border:1px solid var(--edge);border-radius:10px;padding:8px 10px;text-align:center}
+  .cnt b{display:block;font-size:26px;color:var(--deep);line-height:1.1}
+  .cnt span{font-size:14px;color:var(--muted)}
+  .stepinfo{font-size:17px;line-height:1.4;min-height:72px}
+  .stepinfo h3{margin:0 0 4px;font-size:19px;color:var(--deep)}
+  select{font:inherit;font-size:16px;padding:4px 6px;border-radius:6px;border:1px solid var(--edge)}
+</style>
+</head>
+<body>
+<script>
+function tab(n){document.querySelectorAll('.tabs button').forEach((b,i)=>b.classList.toggle('on',i===n));
+document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('on',i===n));
+if(window.onTab)window.onTab(n);}
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el('text',Object.assign({x:x,y:y},attrs||{}),parent);t.textContent=s;return t;}
+</script>
+<!--TITLE:DS 22 · Licht und Pigmente-->
+<header>
+  <div><div class="kicker">Doppelstunde 22 · Licht und Pigmente</div><h1>Absorption, Wirkung, Engelmann</h1></div>
+  <div class="tabs">
+    <button class="on" onclick="tab(0)">Absorptionsspektrum</button>
+    <button onclick="tab(1)">Wirkungsspektrum</button>
+    <button onclick="tab(2)">Engelmanns Versuch</button>
+  </div>
+</header>
+<main>
+<section class="panel on">
+  <div class="grid">
+    <div class="card">
+      <svg id="s0" viewBox="0 0 760 420" width="100%"></svg>
+      <div id="st0" class="status">Wählt einen Farbstoff und eine Wellenlänge.</div>
+    </div>
+    <div class="ctrl">
+      <div class="card">
+        <div class="big" style="margin-bottom:8px">Farbstofflösung</div>
+        <div class="btnrow" id="pb"></div>
+      </div>
+      <div class="card">
+        <label class="big" for="wl0">Wellenlänge: <span id="wv0">450</span> nm</label>
+        <input type="range" id="wl0" min="400" max="700" step="5" value="450" oninput="setWl(0,this.value)">
+        <div class="scale"><span>400</span><span>550</span><span>700</span></div>
+        <div class="btnrow" style="margin-top:10px"><button onclick="addPt0()">Messwert eintragen</button><button onclick="sweep0()">Ganzes Spektrum</button><button onclick="clr0()">Löschen</button></div>
+      </div>
+      <p class="hint">Gemessen wird, welcher Anteil des Lichts in der Lösung absorbiert wird. Je höher der Wert, desto weniger Licht kommt am Messgerät an.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="grid">
+    <div class="card">
+      <svg id="s1" viewBox="0 0 760 420" width="100%"></svg>
+      <div id="st1" class="status">Belichtet die Wasserpest mit einer Wellenlänge.</div>
+    </div>
+    <div class="ctrl">
+      <div class="card">
+        <label class="big" for="wl1">Wellenlänge: <span id="wv1">450</span> nm</label>
+        <input type="range" id="wl1" min="400" max="700" step="5" value="450" oninput="setWl(1,this.value)">
+        <div class="scale"><span>400</span><span>550</span><span>700</span></div>
+        <div class="btnrow" style="margin-top:10px"><button onclick="addPt1()">Messwert eintragen</button><button onclick="sweep1()">Ganzes Spektrum</button><button onclick="clr1()">Löschen</button></div>
+      </div>
+      <div class="card">
+        <label class="toggle"><input type="checkbox" id="ov" onchange="ovr()"> Absorptionsspektren einblenden</label>
+      </div>
+      <p class="hint">Alle Wellenlängen haben dieselbe Lichtstärke. Gezählt werden die O₂-Bläschen pro Minute, angegeben relativ zum Höchstwert.</p>
+      <p class="task" id="t1"><b>Vergleicht:</b> In welchen Bereichen liegt die Fotosyntheserate höher, als das Absorptionsspektrum von Chlorophyll a erwarten lässt? Erklärt den Unterschied.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="grid">
+    <div class="card">
+      <svg id="s2" viewBox="0 0 760 420" width="100%"></svg>
+      <div id="st2" class="status">Startet den Versuch.</div>
+    </div>
+    <div class="ctrl">
+      <div class="card">
+        <div class="btnrow"><button id="eg0" class="on" onclick="egMode(0)">Licht durch ein Prisma</button><button id="eg1" onclick="egMode(1)">weißes Licht</button></div>
+        <div class="btnrow" style="margin-top:10px"><button onclick="egStart()">Bakterien zugeben</button></div>
+      </div>
+      <p class="hint">Engelmann (1882) beleuchtete eine fadenförmige Grünalge mit Licht, das ein Prisma in seine Farben zerlegt hatte. In das Wasser gab er Bakterien, die sich dorthin bewegen, wo viel Sauerstoff ist.</p>
+      <p class="task"><b>Wertet aus:</b> Beschreibt, wo sich die Bakterien sammeln. Begründet, was daraus über die Fotosyntheserate bei verschiedenen Wellenlängen folgt. Wozu dient der Versuch mit weißem Licht?</p>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+const B='#065A82',GR='#0B6650',CO='#B4431F';
+const g=(l,m,s)=>Math.exp(-0.5*((l-m)/s)**2);
+const PIGS=[
+ {n:'Chlorophyll a',c:'#1F6F4A',sol:'#2F8F5A',f:l=>0.03+1.0*g(l,430,13)+0.22*g(l,410,14)+0.8*g(l,662,11)+0.13*g(l,615,16)},
+ {n:'Chlorophyll b',c:'#7AA82E',sol:'#9CC24A',f:l=>0.03+1.0*g(l,455,12)+0.3*g(l,472,9)+0.58*g(l,643,10)+0.1*g(l,595,16)},
+ {n:'Carotinoide',c:'#E07B10',sol:'#F2A02A',f:l=>0.01+0.72*g(l,452,14)+0.95*g(l,480,13)+0.45*g(l,425,13)}];
+const ACT0=l=>0.27*g(l,550,60)+0.78*g(l,438,28)+0.62*g(l,482,24)+0.5*g(l,640,32)+0.7*g(l,676,15);
+function norm(f){let m=0;for(let l=400;l<=700;l++)m=Math.max(m,f(l));return l=>f(l)/m;}
+const ACT=norm(ACT0);
+PIGS.forEach(p=>p.f=norm(p.f));
+function wlc(l){let r=0,gg=0,b=0;
+  if(l<440){r=-(l-440)/40;b=1;}else if(l<490){gg=(l-440)/50;b=1;}else if(l<510){gg=1;b=-(l-510)/20;}else if(l<580){r=(l-510)/70;gg=1;}else if(l<645){r=1;gg=-(l-645)/65;}else r=1;
+  const f=l<420?0.45+0.55*(l-400)/20:l>680?0.45+0.55*(700-l)/20:1;
+  const h=v=>Math.round(255*Math.pow(v*f,0.8)).toString(16).padStart(2,'0');return '#'+h(r)+h(gg)+h(b);}
+const WL=[450,450];
+function setWl(i,v){WL[i]=+v;$('wv'+i).textContent=v;}
+/* Diagramm */
+function plot(svg,o){const {x,y,w,h}=o;const X=l=>x+(l-400)/300*w,Y=v=>y+h-v*h;
+  el('rect',{x,y,width:w,height:h,fill:'#fff',stroke:'#C6D6DE'},svg);
+  for(let v=0.25;v<1.01;v+=0.25)el('line',{x1:x,y1:Y(v),x2:x+w,y2:Y(v),stroke:'#EEF2F4'},svg);
+  for(let l=400;l<700;l+=5)el('rect',{x:X(l),y:y+h+2,width:w/60+0.5,height:9,fill:wlc(l+2.5)},svg);
+  [400,450,500,550,600,650,700].forEach(l=>txt(svg,X(l),y+h+27,l,{'text-anchor':'middle','font-size':13,fill:'#5A6E7B'}));
+  txt(svg,x+w,y+h+44,'Wellenlänge in nm',{'text-anchor':'end','font-size':13,fill:'#5A6E7B','font-weight':700});
+  const yl=el('text',{x:x-14,y:y+h/2,'text-anchor':'middle','font-size':13,fill:'#5A6E7B','font-weight':700,transform:`rotate(-90 ${x-14} ${y+h/2})`},svg);yl.textContent=o.yl;
+  return{X,Y};}
+function curve(svg,P,f,c,dash,wd){let d='';for(let l=400;l<=700;l+=2)d+=(d?'L':'M')+P.X(l).toFixed(1)+','+P.Y(f(l)).toFixed(1);
+  el('path',{d,fill:'none',stroke:c,'stroke-width':wd||2.5,'stroke-dasharray':dash||''},svg);}
+/* ---------- Absorption ---------- */
+let pig=0;const PTS0=[[],[],[]];const s0=$('s0');
+$('pb').innerHTML=PIGS.map((p,i)=>`<button id="pg${i}" class="${i?'':'on'}" onclick="setPig(${i})">${p.n}</button>`).join('');
+function setPig(i){pig=i;PIGS.forEach((p,k)=>$('pg'+k).classList.toggle('on',k===i));}
+function addPt0(){const l=WL[0];const a=PTS0[pig];if(!a.some(p=>p[0]===l))a.push([l,PIGS[pig].f(l)]);
+  $('st0').textContent=PIGS[pig].n+' bei '+l+' nm: '+Math.round(PIGS[pig].f(l)*100)+' % absorbiert.';$('st0').className='status';}
+let sw0=null;function sweep0(){const a=PTS0[pig];let l=400;clearInterval(sw0);sw0=setInterval(()=>{setWl(0,l);$('wl0').value=l;if(!a.some(p=>p[0]===l))a.push([l,PIGS[pig].f(l)]);l+=10;if(l>700)clearInterval(sw0);},70);}
+function clr0(){PTS0[pig].length=0;}
+function draw0(){s0.innerHTML='';el('rect',{x:0,y:0,width:760,height:420,fill:'#FBFCF7'},s0);
+  const l=WL[0],c=wlc(l),P=PIGS[pig],a=P.f(l);
+  // Lampe
+  el('rect',{x:30,y:50,width:70,height:56,rx:10,fill:'#5A6E7B'},s0);txt(s0,65,128,'Lampe mit Filter',{'text-anchor':'middle','font-size':13,fill:'#5A6E7B'});
+  el('circle',{cx:100,cy:78,r:12,fill:c,stroke:'#1B2A38','stroke-width':1.5},s0);
+  el('rect',{x:112,y:70,width:178,height:16,fill:c,opacity:0.95},s0);
+  // Küvette
+  el('rect',{x:290,y:40,width:64,height:84,rx:4,fill:P.sol,opacity:0.8,stroke:'#5A6E7B','stroke-width':2},s0);
+  txt(s0,322,144,'Küvette',{'text-anchor':'middle','font-size':13,fill:'#5A6E7B'});
+  el('rect',{x:354,y:70,width:150,height:16,fill:c,opacity:Math.max(0.04,1-a)},s0);
+  // Messgerät
+  el('rect',{x:504,y:40,width:200,height:84,rx:10,fill:'#fff',stroke:'#1B2A38','stroke-width':2},s0);
+  txt(s0,604,64,'Messgerät',{'text-anchor':'middle','font-size':13,fill:'#5A6E7B','font-weight':700});
+  txt(s0,604,90,'absorbiert: '+Math.round(a*100)+' %',{'text-anchor':'middle','font-size':19,fill:CO,'font-weight':700});
+  txt(s0,604,113,'kommt an: '+Math.round((1-a)*100)+' %',{'text-anchor':'middle','font-size':15,fill:B,'font-weight':700});
+  const G=plot(s0,{x:70,y:168,w:650,h:180,yl:'Absorption (relativ)'});
+  PTS0.forEach((pts,i)=>{if(i!==pig&&pts.length>3)pts.slice().sort((p,q)=>p[0]-q[0]).reduce((pr,p)=>{if(pr)el('line',{x1:G.X(pr[0]),y1:G.Y(pr[1]),x2:G.X(p[0]),y2:G.Y(p[1]),stroke:PIGS[i].c,'stroke-width':2,opacity:0.45},s0);return p;},null);});
+  const cp=PTS0[pig].slice().sort((p,q)=>p[0]-q[0]);
+  cp.reduce((pr,p)=>{if(pr&&p[0]-pr[0]<=10)el('line',{x1:G.X(pr[0]),y1:G.Y(pr[1]),x2:G.X(p[0]),y2:G.Y(p[1]),stroke:P.c,'stroke-width':2.5},s0);return p;},null);
+  cp.forEach(p=>el('circle',{cx:G.X(p[0]),cy:G.Y(p[1]),r:4,fill:P.c},s0));
+  el('line',{x1:G.X(l),y1:168,x2:G.X(l),y2:348,stroke:'#1B2A38','stroke-width':1.2,'stroke-dasharray':'4 3'},s0);
+  let lx=150;PIGS.forEach((p,i)=>{if(!PTS0[i].length)return;el('line',{x1:lx,y1:405,x2:lx+24,y2:405,stroke:p.c,'stroke-width':3,opacity:i===pig?1:0.5},s0);txt(s0,lx+30,410,p.n,{'font-size':14,fill:p.c,'font-weight':700});lx+=170;});
+}
+/* ---------- Wirkung ---------- */
+const PTS1=[];const s1=$('s1');let bub=[],lastB=0;
+function addPt1(){const l=WL[1];if(!PTS1.some(p=>p[0]===l))PTS1.push([l,ACT(l)]);
+  $('st1').textContent=l+' nm: '+Math.round(ACT(l)*40)+' Bläschen pro Minute, das sind '+Math.round(ACT(l)*100)+' % des Höchstwerts.'+(l>=520&&l<=580?' Auch grünes Licht wird also genutzt, nur weniger.':'');$('st1').className='status';}
+let sw1=null;function sweep1(){let l=400;clearInterval(sw1);sw1=setInterval(()=>{setWl(1,l);$('wl1').value=l;if(!PTS1.some(p=>p[0]===l))PTS1.push([l,ACT(l)]);l+=10;if(l>700)clearInterval(sw1);},70);}
+function clr1(){PTS1.length=0;}
+let showOv=false;function ovr(){showOv=$('ov').checked;}
+function draw1(now){s1.innerHTML='';el('rect',{x:0,y:0,width:760,height:420,fill:'#FBFCF7'},s1);
+  const l=WL[1],c=wlc(l),a=ACT(l);
+  el('rect',{x:30,y:52,width:60,height:50,rx:10,fill:'#5A6E7B'},s1);el('polygon',{points:`90,62 300,40 300,118 90,92`,fill:c,opacity:0.45},s1);
+  // Gefäß mit Wasserpest
+  el('rect',{x:300,y:24,width:150,height:112,rx:10,fill:'#E4F1F9',stroke:'#7FA7C0','stroke-width':2},s1);
+  el('path',{d:'M375,132 C372,100 380,80 372,48',fill:'none',stroke:'#2E7D32','stroke-width':5},s1);
+  [[58,-1],[70,1],[84,-1],[98,1],[112,-1]].forEach(q=>el('ellipse',{cx:375+q[1]*13,cy:q[0],rx:13,ry:4,fill:'#4FA74A',transform:`rotate(${q[1]*-25} ${375+q[1]*13} ${q[0]})`},s1));
+  if(now-lastB>1000/(a*7+0.01)&&a>0.05){bub.push({y:46,x:372,t:now});lastB=now;}
+  bub=bub.filter(b=>now-b.t<1800);bub.forEach(b=>{const yy=46-(now-b.t)/1800*20;el('circle',{cx:b.x+Math.sin((now-b.t)/150)*2,cy:yy,r:3.5,fill:'#fff',stroke:B,'stroke-width':1.2},s1);});
+  el('rect',{x:480,y:40,width:240,height:80,rx:10,fill:'#fff',stroke:'#1B2A38','stroke-width':2},s1);
+  txt(s1,600,66,'O₂-Bläschen pro Minute',{'text-anchor':'middle','font-size':14,fill:'#5A6E7B','font-weight':700});
+  txt(s1,600,102,String(Math.round(a*40)),{'text-anchor':'middle','font-size':28,fill:B,'font-weight':700});
+  const G=plot(s1,{x:70,y:168,w:650,h:180,yl:'Fotosyntheserate (relativ)'});
+  if(showOv){PIGS.forEach(p=>curve(s1,G,p.f,p.c,'6 4',2));}
+  const cp=PTS1.slice().sort((p,q)=>p[0]-q[0]);
+  cp.reduce((pr,p)=>{if(pr&&p[0]-pr[0]<=10)el('line',{x1:G.X(pr[0]),y1:G.Y(pr[1]),x2:G.X(p[0]),y2:G.Y(p[1]),stroke:'#1B2A38','stroke-width':3},s1);return p;},null);
+  cp.forEach(p=>el('circle',{cx:G.X(p[0]),cy:G.Y(p[1]),r:4.5,fill:'#1B2A38'},s1));
+  el('line',{x1:G.X(l),y1:168,x2:G.X(l),y2:348,stroke:'#1B2A38','stroke-width':1.2,'stroke-dasharray':'4 3'},s1);
+  el('line',{x1:90,y1:405,x2:114,y2:405,stroke:'#1B2A38','stroke-width':3},s1);txt(s1,120,410,'Wirkungsspektrum',{'font-size':14,fill:'#1B2A38','font-weight':700});
+  if(showOv){let lx=270;PIGS.forEach(p=>{el('line',{x1:lx,y1:405,x2:lx+24,y2:405,stroke:p.c,'stroke-width':2,'stroke-dasharray':'6 4'},s1);txt(s1,lx+30,410,p.n,{'font-size':14,fill:p.c,'font-weight':700});lx+=160;});}
+}
+/* ---------- Engelmann ---------- */
+const s2=$('s2');let eg=0,BAC=[],egOn=false;const AX0=60,AX1=700,AY=250;
+let sd=5;const r=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
+const lam=x=>400+(x-AX0)/(AX1-AX0)*300;const o2=x=>eg?0.6:ACT(lam(x));
+function egMode(i){eg=i;[0,1].forEach(k=>$('eg'+k).classList.toggle('on',k===i));egStart();}
+function egStart(){sd=5;BAC=[];for(let i=0;i<260;i++)BAC.push({x:AX0+r()*(AX1-AX0),y:AY+(r()-0.5)*220});egOn=true;
+  $('st2').textContent='Die Bakterien sind gleichmäßig im Wasser verteilt. Beobachtet, wohin sie sich bewegen.';$('st2').className='status';egT=0;}
+let egT=0;
+function egStep(dt){if(!egOn)return;egT+=dt;
+  BAC.forEach(b=>{const ox=o2(b.x)*Math.exp(-(((b.y-AY)/40)**2));
+    for(let k=0;k<5;k++){const nx=Math.min(AX1,Math.max(AX0,b.x+(r()-0.5)*10)),ny=Math.min(AY+110,Math.max(AY-110,b.y+(r()-0.5)*10));
+      const nn=0.02+o2(nx)*Math.exp(-(((ny-AY)/45)**2));if(r()<Math.pow(nn/(0.02+ox),9)){b.x=nx;b.y=ny;}}});
+  if(egT>9&&egT<9.1){$('st2').textContent=eg?'Bei weißem Licht verteilen sich die Bakterien gleichmäßig entlang der Alge.':'Die Bakterien sammeln sich an bestimmten Stellen der Alge. Lest die Wellenlängen dort ab.';}}
+function draw2(){s2.innerHTML='';el('rect',{x:0,y:0,width:760,height:420,fill:'#FBFCF7'},s2);
+  if(!eg){for(let x=AX0;x<AX1;x+=4)el('rect',{x,y:40,width:4.5,height:40,fill:wlc(lam(x+2))},s2);
+    [400,450,500,550,600,650,700].forEach(l=>txt(s2,AX0+(l-400)/300*(AX1-AX0),100,l+' nm',{'text-anchor':'middle','font-size':13,fill:'#5A6E7B'}));
+    for(let x=AX0;x<AX1;x+=4)el('rect',{x,y:110,width:4.5,height:280,fill:wlc(lam(x+2)),opacity:0.1},s2);}
+  else{el('rect',{x:AX0,y:40,width:AX1-AX0,height:40,fill:'#FFF8E0',stroke:'#E8D9A8'},s2);txt(s2,380,66,'weißes Licht',{'text-anchor':'middle','font-size':16,fill:'#8A6A00','font-weight':700});}
+  txt(s2,AX0,30,eg?'Lampe ohne Prisma':'Licht durch ein Prisma',{'font-size':14,fill:'#5A6E7B','font-weight':700});
+  for(let x=AX0;x<AX1;x+=32){el('rect',{x:x+1,y:AY-13,width:30,height:26,rx:8,fill:'#E4F2D6',stroke:'#4E7A2A','stroke-width':1.6},s2);
+    el('path',{d:`M${x+5},${AY} q6,-8 11,0 t11,0`,fill:'none',stroke:'#2E8B3E','stroke-width':4},s2);}
+  txt(s2,AX1,AY+34,'Grünalge (Zellfaden)',{'text-anchor':'end','font-size':13,fill:'#4E7A2A','font-weight':700});
+  BAC.forEach(b=>el('ellipse',{cx:b.x,cy:b.y,rx:3,ry:1.8,fill:'#1B2A38'},s2));
+}
+/* ---------- Schleife ---------- */
+let cur=0,last=0;window.onTab=n=>{cur=n;};
+function loop(now){const dt=Math.min(0.05,(now-(last||now))/1000);last=now;
+  if(cur===0)draw0();else if(cur===1)draw1(now);else{egStep(dt);draw2();}
+  requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+
+</body>
+</html>
