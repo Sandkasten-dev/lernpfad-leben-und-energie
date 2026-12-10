@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS 24 · Sonne und Schatten</title>
+<style>
+  :root{
+    --deep:#065A82; --coral:#B4431F; --green:#0B6650; --ink:#1B2A38; --muted:#5A6E7B;
+    --soft:#EAF2F6; --sand:#FCEEE8; --mint:#E9F6F2; --edge:#C6D6DE; --field:#F6FAFC;
+    --enzym:#8DB83A; --gelb:#F2C230; --violett:#6B4E9B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);font-family:Calibri,"Segoe UI",Carlito,Arial,sans-serif;}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:3px solid var(--deep);flex-wrap:wrap}
+  .kicker{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+  h1{font-family:Cambria,Georgia,serif;color:var(--deep);font-size:28px;margin:0}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tabs button{font:inherit;font-size:17px;font-weight:700;padding:8px 16px;border-radius:10px;border:2px solid var(--deep);background:#fff;color:var(--deep);cursor:pointer}
+  .tabs button.on{background:var(--deep);color:#fff}
+  main{padding:16px 24px 24px}
+  .panel{display:none}
+  .panel.on{display:block}
+  .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--field);border:1px solid var(--edge);border-radius:14px;padding:14px 16px}
+  .ctrl{display:flex;flex-direction:column;gap:12px}
+  label.big,.big{font-weight:700;font-size:18px;color:var(--deep)}
+  input[type=range]{width:100%;height:28px;accent-color:var(--deep)}
+  .scale{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-top:-6px}
+  .toggle{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;cursor:pointer}
+  .toggle input{width:22px;height:22px;accent-color:var(--green)}
+  .bars{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  .bar{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:10px;font-size:16px}
+  .track{height:20px;background:#fff;border:1px solid var(--edge);border-radius:10px;overflow:hidden}
+  .fill{height:100%;width:0;border-radius:10px;transition:width .15s linear}
+  .val{text-align:right;font-weight:700}
+  .status{font-size:18px;font-weight:700;padding:10px 14px;border-radius:10px;margin-top:8px;background:var(--soft);color:var(--deep);min-height:44px}
+  .status.warn{background:var(--sand);color:var(--coral)}
+  .status.ok{background:var(--mint);color:var(--green)}
+  .hint{font-size:15px;color:var(--muted);line-height:1.35;margin:0}
+  .task{background:var(--mint);border-left:5px solid var(--green);border-radius:8px;padding:10px 14px;font-size:16px;line-height:1.4}
+  .task b{color:var(--green)}
+  svg text{font-family:Calibri,"Segoe UI",Carlito,Arial,sans-serif}
+  canvas{width:100%;display:block;background:#fff;border:1px solid var(--edge);border-radius:10px}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+  .btnrow button,button.act{font:inherit;font-size:16px;font-weight:700;padding:8px 14px;border-radius:9px;border:2px solid var(--deep);background:#fff;color:var(--deep);cursor:pointer}
+  .btnrow button:hover,button.act:hover{background:var(--soft)}
+  .btnrow button.on{background:var(--deep);color:#fff}
+  .btnrow button:disabled{opacity:.4;cursor:default}
+  .btnrow button.coral{border-color:var(--coral);color:var(--coral)}
+  .counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+  .cnt{background:#fff;border:1px solid var(--edge);border-radius:10px;padding:8px 10px;text-align:center}
+  .cnt b{display:block;font-size:26px;color:var(--deep);line-height:1.1}
+  .cnt span{font-size:14px;color:var(--muted)}
+  .stepinfo{font-size:17px;line-height:1.4;min-height:72px}
+  .stepinfo h3{margin:0 0 4px;font-size:19px;color:var(--deep)}
+  select{font:inherit;font-size:16px;padding:4px 6px;border-radius:6px;border:1px solid var(--edge)}
+</style>
+</head>
+<body>
+<script>
+function tab(n){document.querySelectorAll('.tabs button').forEach((b,i)=>b.classList.toggle('on',i===n));
+document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('on',i===n));
+if(window.onTab)window.onTab(n);}
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el('text',Object.assign({x:x,y:y},attrs||{}),parent);t.textContent=s;return t;}
+</script>
+<!--TITLE:DS 24 · Sonne und Schatten-->
+<header>
+  <div><div class="kicker">Doppelstunde 24 · Sonne und Schatten</div><h1>Sonnenblatt und Schattenblatt</h1></div>
+  <div class="tabs">
+    <button class="on" onclick="tab(0)">1 · Lichtkurven messen</button>
+    <button onclick="tab(1)">2 · Blick ins Blatt</button>
+  </div>
+</header>
+<main>
+<section class="panel on">
+  <div class="grid">
+    <div class="card">
+      <svg id="s0" viewBox="0 0 760 420" width="100%"></svg>
+      <div id="st0" class="status">Gib zuerst rechts deine Vorhersage ab.</div>
+    </div>
+    <div class="ctrl">
+      <div class="card" id="pred">
+        <div class="big" style="margin-bottom:6px">Vorhersage</div>
+        <p class="hint" style="margin-bottom:8px">Welches Blatt nimmt mehr CO₂ auf?</p>
+        <div style="font-weight:700;margin-bottom:4px">… bei schwachem Licht (3 klx)</div>
+        <div class="btnrow" id="pA"><button onclick="pick('A',0,this)">Sonnenblatt</button><button onclick="pick('A',1,this)">Schattenblatt</button><button onclick="pick('A',2,this)">gleich viel</button></div>
+        <div style="font-weight:700;margin:10px 0 4px">… bei starkem Licht (40 klx)</div>
+        <div class="btnrow" id="pB"><button onclick="pick('B',0,this)">Sonnenblatt</button><button onclick="pick('B',1,this)">Schattenblatt</button><button onclick="pick('B',2,this)">gleich viel</button></div>
+        <div class="btnrow" style="margin-top:10px"><button id="pOk" onclick="lockPred()" disabled>Vorhersage abgeben</button></div>
+      </div>
+      <div class="card" id="mess" style="opacity:.45;pointer-events:none">
+        <div class="big" style="margin-bottom:8px">Blatt in der Messkammer</div>
+        <div class="btnrow" id="lb"><button class="on" onclick="setLeaf(0)">Sonnenblatt</button><button onclick="setLeaf(1)">Schattenblatt</button></div>
+        <label class="big" for="L0" style="display:block;margin-top:12px">Beleuchtungsstärke: <span id="Lv0">10</span> klx</label>
+        <input type="range" id="L0" min="0" max="70" step="0.5" value="10" oninput="setL0(this.value)">
+        <div class="scale"><span>0</span><span>35</span><span>70 klx</span></div>
+        <div class="counters" style="margin-top:8px">
+          <div class="cnt"><b id="m0">–</b><span>CO₂-Aufnahme in mg/(dm²·h)</span></div>
+        </div>
+        <div class="btnrow" style="margin-top:10px"><button onclick="addPt()">Messwert eintragen</button><button onclick="clrPts()">Alle löschen</button></div>
+        <label class="toggle" style="margin-top:10px"><input type="checkbox" id="mars" onchange="draw0()"> Mars-Marken zeigen</label>
+      </div>
+      <p class="hint">Modellwerte, schematisch (Rotbuche nachempfunden). Gemessen wird der Gaswechsel des ganzen Blatts. Mars-Marken: Annahme Erde-Mittag im Sommer etwa 70 klx, Mars-Mittag in der Kuppel 43 % davon (etwa 30 klx), Staubsturm etwa 5 klx.</p>
+      <div class="task"><b>Auftrag:</b> Miss beide Blätter bei 0, 1, 2, 5, 10, 20, 40 und 70 klx und trage jeden Wert ein. Lies für beide Blätter den Lichtkompensationspunkt und den Beginn der Lichtsättigung ab.</div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="grid">
+    <div class="card">
+      <svg id="s1" viewBox="0 0 760 420" width="100%"></svg>
+      <div id="st1" class="status">Verändere die Beleuchtung und beobachte die einzelnen Zellschichten.</div>
+    </div>
+    <div class="ctrl">
+      <div class="card">
+        <label class="big" for="L1">Beleuchtungsstärke: <span id="Lv1">5</span> klx</label>
+        <input type="range" id="L1" min="0" max="70" step="0.5" value="5" oninput="setL1(this.value)">
+        <div class="scale"><span>0</span><span>35</span><span>70 klx</span></div>
+        <div class="btnrow" style="margin-top:10px"><button onclick="setL1(2,1)">Dämmerung (2)</button><button onclick="setL1(5,1)">Staubsturm (5)</button><button onclick="setL1(30,1)">Mars-Mittag (30)</button><button onclick="setL1(70,1)">Erde-Mittag (70)</button></div>
+      </div>
+      <div class="card">
+        <label class="toggle"><input type="checkbox" id="bil" onchange="draw1()"> Bilanz jeder Schicht anzeigen</label>
+        <div class="bars" style="margin-top:10px">
+          <div class="bar"><span>Sonnenblatt</span><div class="track"><div class="fill" id="bS" style="background:var(--green)"></div></div><span class="val" id="vS"></span></div>
+          <div class="bar"><span>Schattenblatt</span><div class="track"><div class="fill" id="bH" style="background:#7AA82E"></div></div><span class="val" id="vH"></span></div>
+        </div>
+        <p class="hint" style="margin-top:6px">Balken: Netto-CO₂-Aufnahme des ganzen Blatts. Ein roter Balken bedeutet CO₂-Abgabe.</p>
+      </div>
+      <p class="hint">Grün: Die Schicht nimmt netto CO₂ auf. Rot: Die Schicht gibt netto CO₂ ab. Jede Zelle betreibt Zellatmung, auch im Licht. Jede Schicht schluckt einen Teil des Lichts, die Schichten darunter bekommen weniger. Modellwerte, schematisch.</p>
+      <div class="task"><b>Auftrag:</b> Stelle 2 klx und 30 klx ein. Beschreibe für beide Blätter, welche Schichten CO₂ aufnehmen und welche CO₂ abgeben. Erkläre damit die unterschiedliche Lage der Kompensationspunkte.</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const GR='#0B6650',SH='#7AA82E',CO='#B4431F',DE='#065A82',MU='#5A6E7B',INK='#1B2A38';
+// Schichtmodell: [pmax, Halbsättigung, Atmung, Absorptionsanteil, Typ]
+const LEAF=[
+  {n:'Sonnenblatt',c:GR,L:[[8,10,.6,.55,'P'],[8,10,.6,.55,'P'],[3,6,.4,.4,'S'],[3,6,.4,.4,'S']]},
+  {n:'Schattenblatt',c:SH,L:[[6,4,.3,.6,'P'],[2,3,.2,.4,'S']]}
+];
+function layers(k,I){let Ik=I;return LEAF[k].L.map(([pm,Is,r,ab,t])=>{const g=pm*(1-Math.exp(-Ik/Is));const o={I:Ik,net:g-r,t:t};Ik*=1-ab;return o;});}
+function net(k,I){return layers(k,I).reduce((s,o)=>s+o.net,0);}
+const fmt=v=>(Math.round(v*10)/10).toFixed(1).replace('.',',').replace('-','−');
+
+/* ---------- Reiter 1: Lichtkurven ---------- */
+let pred={A:null,B:null},locked=false,leaf=0,L0=10,pts=[];
+function pick(q,i,b){if(locked)return;pred[q]=i;$('p'+q).querySelectorAll('button').forEach((x,j)=>x.classList.toggle('on',j===i));$('pOk').disabled=!(pred.A!==null&&pred.B!==null);}
+function lockPred(){locked=true;document.querySelectorAll('#pred button').forEach(b=>b.disabled=true);$('pOk').textContent='Vorhersage gespeichert';
+  $('mess').style.opacity=1;$('mess').style.pointerEvents='auto';$('st0').textContent='Wähle ein Blatt, stelle die Beleuchtung ein und trage Messwerte ein.';$('st0').className='status';upd0();draw0();}
+function setLeaf(k){leaf=k;$('lb').querySelectorAll('button').forEach((x,j)=>x.classList.toggle('on',j===k));upd0();}
+function setL0(v){L0=+v;$('Lv0').textContent=fmt(L0).replace(',0','');upd0();}
+function upd0(){if(!locked)return;$('m0').textContent=fmt(net(leaf,L0));drawCursor();}
+function addPt(){const v=net(leaf,L0);pts=pts.filter(p=>!(p.k===leaf&&p.I===L0));pts.push({k:leaf,I:L0,v:v});
+  const n=pts.filter(p=>p.k===leaf).length;$('st0').textContent=LEAF[leaf].n+': '+n+' Messwert'+(n===1?'':'e')+' eingetragen.';draw0();}
+function clrPts(){pts=[];$('st0').textContent='Alle Messwerte gelöscht.';draw0();}
+const X0=80,X1=730,Y0=30,Y1=370,VMIN=-4,VMAX=20,IMAX=70;
+const sx=I=>X0+(X1-X0)*I/IMAX, sy=v=>Y1-(Y1-Y0)*(v-VMIN)/(VMAX-VMIN);
+let cur;
+function draw0(){const s=$('s0');s.innerHTML='';
+  el('rect',{x:X0,y:Y0,width:X1-X0,height:Y1-Y0,fill:'#fff',stroke:'#C6D6DE'},s);
+  for(let v=VMIN;v<=VMAX;v+=4){el('line',{x1:X0,x2:X1,y1:sy(v),y2:sy(v),stroke:v===0?INK:'#E3ECF1','stroke-width':v===0?1.6:1},s);txt(s,X0-8,sy(v)+5,fmt(v).replace(',0',''),{'text-anchor':'end','font-size':16,fill:MU});}
+  for(let I=0;I<=IMAX;I+=10){el('line',{x1:sx(I),x2:sx(I),y1:Y0,y2:Y1,stroke:'#EEF3F6'},s);txt(s,sx(I),Y1+20,I,{'text-anchor':'middle','font-size':16,fill:MU});}
+  txt(s,(X0+X1)/2,Y1+42,'Beleuchtungsstärke in klx',{'text-anchor':'middle','font-size':17,fill:INK});
+  const yl=txt(s,24,(Y0+Y1)/2,'CO₂-Aufnahme in mg/(dm²·h)',{'text-anchor':'middle','font-size':17,fill:INK});yl.setAttribute('transform','rotate(-90 24 '+(Y0+Y1)/2+')');
+  txt(s,X0+8,sy(-3.2),'CO₂-Abgabe',{'font-size':13,fill:CO});
+  if($('mars').checked){[[5,'Staubsturm'],[30,'Mars-Mittag'],[70,'Erde-Mittag']].forEach(([I,n])=>{el('line',{x1:sx(I),x2:sx(I),y1:Y0,y2:Y1,stroke:'#F2C230','stroke-width':3,'stroke-dasharray':'6 5'},s);txt(s,I===70?sx(I)-6:sx(I)+5,Y0+18,n,{'text-anchor':I===70?'end':'start','font-size':15,fill:'#8A6A00','font-weight':700});});}
+  [0,1].forEach(k=>{const P=pts.filter(p=>p.k===k).sort((a,b)=>a.I-b.I);
+    if(P.length>1)el('polyline',{points:P.map(p=>sx(p.I)+','+sy(p.v)).join(' '),fill:'none',stroke:LEAF[k].c,'stroke-width':2.5},s);
+    P.forEach(p=>{if(k===0)el('circle',{cx:sx(p.I),cy:sy(p.v),r:6,fill:LEAF[k].c},s);else el('rect',{x:sx(p.I)-6,y:sy(p.v)-6,width:12,height:12,fill:LEAF[k].c},s);});});
+  el('circle',{cx:X1-170,cy:Y1-50,r:6,fill:GR},s);txt(s,X1-158,Y1-45,'Sonnenblatt',{'font-size':16,fill:INK});
+  el('rect',{x:X1-176,y:Y1-31,width:12,height:12,fill:SH},s);txt(s,X1-158,Y1-20,'Schattenblatt',{'font-size':16,fill:INK});
+  cur=el('g',{},s);drawCursor();}
+function drawCursor(){if(!cur)return;cur.innerHTML='';if(!locked)return;const v=net(leaf,L0);
+  el('line',{x1:sx(L0),x2:sx(L0),y1:Y0,y2:Y1,stroke:DE,'stroke-width':1,'stroke-dasharray':'3 4'},cur);
+  el('circle',{cx:sx(L0),cy:sy(v),r:8,fill:'none',stroke:LEAF[leaf].c,'stroke-width':3},cur);}
+
+/* ---------- Reiter 2: Blick ins Blatt ---------- */
+let L1=5,ph=[],raf=null,last=0;
+function setL1(v,fromBtn){L1=+v;$('L1').value=L1;$('Lv1').textContent=fmt(L1).replace(',0','');draw1();}
+const BX=[{x:40,w:320},{x:410,w:320}];
+function geom(k){// Schichten von oben nach unten: y, Höhe
+  const top=84;let y=top+14;const g=[];LEAF[k].L.forEach(l=>{const h=l[4]==='P'?(k===0?72:56):(k===0?60:48);g.push({y:y,h:h});y+=h+4;});return {top:top,cells:g,bottom:y};}
+function draw1(){const s=$('s1');s.innerHTML='';const show=$('bil').checked;
+  txt(s,380,24,'Licht von oben: '+fmt(L1).replace(',0','')+' klx',{'text-anchor':'middle','font-size':17,'font-weight':700,fill:'#8A6A00'});
+  [0,1].forEach(k=>{const b=BX[k],G=geom(k),Ls=layers(k,L1);
+    txt(s,b.x+b.w/2,64,LEAF[k].n,{'text-anchor':'middle','font-size':18,'font-weight':700,fill:LEAF[k].c});
+    // obere Epidermis
+    el('rect',{x:b.x,y:G.top,width:b.w,height:12,rx:4,fill:'#FBF4D9',stroke:'#D9C27A'},s);
+    G.cells.forEach((c,i)=>{const o=Ls[i];const a=Math.min(1,Math.abs(o.net)/2);
+      const fill=o.net>=0?`rgba(11,102,80,${0.28+0.6*a})`:`rgba(180,67,31,${0.28+0.6*a})`;
+      const isP=o.t==='P';const n=isP?12:8;const cw=b.w/n;
+      for(let j=0;j<n;j++){el('rect',{x:b.x+j*cw+2,y:c.y,width:cw-4,height:c.h,rx:isP?6:12,fill:fill,stroke:'#fff','stroke-width':1.5},s);}
+      txt(s,b.x-6,c.y+c.h/2+5,isP?'P':'S',{'text-anchor':'end','font-size':13,fill:MU});
+      if(show){const t=txt(s,b.x+b.w/2,c.y+c.h/2+6,(o.net>=0?'+':'')+fmt(o.net),{'text-anchor':'middle','font-size':17,'font-weight':700,fill:INK,stroke:'rgba(255,255,255,.9)','stroke-width':4,'paint-order':'stroke'});}
+    });
+    el('rect',{x:b.x,y:G.bottom,width:b.w,height:12,rx:4,fill:'#FBF4D9',stroke:'#D9C27A'},s);
+  });
+  txt(s,380,414,'P = Palisadengewebe · S = Schwammgewebe · eigene, schematische Zeichnung',{'text-anchor':'middle','font-size':13,fill:MU});
+  // Balken
+  const vs=net(0,L1),vh=net(1,L1),M=20;
+  [['bS','vS',vs],['bH','vH',vh]].forEach(([b,v,x])=>{$(b).style.width=Math.min(100,Math.abs(x)/M*100)+'%';$(b).style.background=x<0?CO:(b==='bS'?GR:SH);$(v).textContent=fmt(x);});
+  phLayer=el('g',{},s);
+  $('st1').textContent='Beleuchtung '+fmt(L1).replace(',0','')+' klx.'+(show?' Bilanz je Schicht in mg CO₂/(dm²·h).':'');
+  ph=[];}
+let phLayer=null;
+function spawn(){if(L1<=0)return;const rate=Math.min(1,L1/70)*1.2+0.08;[0,1].forEach(k=>{if(Math.random()<rate){const b=BX[k];ph.push({k:k,x:b.x+10+Math.random()*(b.w-20),y:70,alive:true,layer:-1});}});}
+function step(t){raf=requestAnimationFrame(step);if(!phLayer||!$('s1').isConnected)return;if(t-last<33)return;last=t;spawn();
+  phLayer.innerHTML='';ph.forEach(p=>{p.y+=6;const G=geom(p.k);
+    for(let i=0;i<G.cells.length;i++){const c=G.cells[i];if(p.layer<i&&p.y>=c.y+c.h/2){p.layer=i;if(Math.random()<LEAF[p.k].L[i][3])p.alive=false;break;}}
+    if(p.y>G.bottom+30)p.alive=false;
+    if(p.alive)el('circle',{cx:p.x,cy:p.y,r:4.5,fill:'#F2C230',stroke:'#C99A00','stroke-width':.8},phLayer);});
+  ph=ph.filter(p=>p.alive);}
+window.onTab=n=>{if(n===1){draw1();if(!raf)raf=requestAnimationFrame(step);}else{if(raf){cancelAnimationFrame(raf);raf=null;}if(n===0)draw0();}};
+draw0();
+</script>
+</body>
+</html>
