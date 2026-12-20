@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS 25–27 · Chloroplast in Aktion</title>
+<style>
+  :root{
+    --deep:#065A82; --coral:#B4431F; --green:#0B6650; --ink:#1B2A38; --muted:#5A6E7B;
+    --soft:#EAF2F6; --sand:#FCEEE8; --mint:#E9F6F2; --edge:#C6D6DE; --field:#F6FAFC;
+    --enzym:#8DB83A; --gelb:#F2C230; --violett:#6B4E9B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);font-family:Calibri,"Segoe UI",Carlito,Arial,sans-serif;}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:3px solid var(--deep);flex-wrap:wrap}
+  .kicker{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+  h1{font-family:Cambria,Georgia,serif;color:var(--deep);font-size:28px;margin:0}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tabs button{font:inherit;font-size:17px;font-weight:700;padding:8px 16px;border-radius:10px;border:2px solid var(--deep);background:#fff;color:var(--deep);cursor:pointer}
+  .tabs button.on{background:var(--deep);color:#fff}
+  main{padding:16px 24px 24px}
+  .panel{display:none}
+  .panel.on{display:block}
+  .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--field);border:1px solid var(--edge);border-radius:14px;padding:14px 16px}
+  .ctrl{display:flex;flex-direction:column;gap:12px}
+  label.big,.big{font-weight:700;font-size:18px;color:var(--deep)}
+  input[type=range]{width:100%;height:28px;accent-color:var(--deep)}
+  .scale{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-top:-6px}
+  .toggle{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;cursor:pointer}
+  .toggle input{width:22px;height:22px;accent-color:var(--green)}
+  .bars{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  .bar{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:10px;font-size:16px}
+  .track{height:20px;background:#fff;border:1px solid var(--edge);border-radius:10px;overflow:hidden}
+  .fill{height:100%;width:0;border-radius:10px;transition:width .15s linear}
+  .val{text-align:right;font-weight:700}
+  .status{font-size:18px;font-weight:700;padding:10px 14px;border-radius:10px;margin-top:8px;background:var(--soft);color:var(--deep);min-height:44px}
+  .status.warn{background:var(--sand);color:var(--coral)}
+  .status.ok{background:var(--mint);color:var(--green)}
+  .hint{font-size:15px;color:var(--muted);line-height:1.35;margin:0}
+  .task{background:var(--mint);border-left:5px solid var(--green);border-radius:8px;padding:10px 14px;font-size:16px;line-height:1.4}
+  .task b{color:var(--green)}
+ .howto{background:#fff;border:1px solid var(--edge);border-left:5px solid var(--deep);border-radius:8px;padding:10px 14px;font-size:15.5px;line-height:1.42}
+ .howto b{color:var(--deep)}
+ .howto ul{margin:4px 0 0;padding-left:18px}
+
+  svg text{font-family:Calibri,"Segoe UI",Carlito,Arial,sans-serif}
+  canvas{width:100%;display:block;background:#fff;border:1px solid var(--edge);border-radius:10px}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+  .btnrow button,button.act{font:inherit;font-size:16px;font-weight:700;padding:8px 14px;border-radius:9px;border:2px solid var(--deep);background:#fff;color:var(--deep);cursor:pointer}
+  .btnrow button:hover,button.act:hover{background:var(--soft)}
+  .btnrow button.on{background:var(--deep);color:#fff}
+  .btnrow button:disabled{opacity:.4;cursor:default}
+  .btnrow button.coral{border-color:var(--coral);color:var(--coral)}
+  .counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+  .cnt{background:#fff;border:1px solid var(--edge);border-radius:10px;padding:8px 10px;text-align:center}
+  .cnt b{display:block;font-size:26px;color:var(--deep);line-height:1.1}
+  .cnt span{font-size:14px;color:var(--muted)}
+  .stepinfo{font-size:17px;line-height:1.4;min-height:72px}
+  .stepinfo h3{margin:0 0 4px;font-size:19px;color:var(--deep)}
+  select{font:inherit;font-size:16px;padding:4px 6px;border-radius:6px;border:1px solid var(--edge)}
+</style>
+</head>
+<body>
+<script>
+function tab(n){document.querySelectorAll('.tabs button').forEach((b,i)=>b.classList.toggle('on',i===n));
+document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('on',i===n));
+if(window.onTab)window.onTab(n);}
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el('text',Object.assign({x:x,y:y},attrs||{}),parent);t.textContent=s;return t;}
+</script>
+<!--TITLE:DS 25–27 · Chloroplast in Aktion-->
+<header>
+  <div><div class="kicker">Doppelstunden 25 bis 27 · Primär- und Sekundärreaktion</div><h1>Chloroplast in Aktion</h1></div>
+  <div class="tabs">
+    <button class="on" onclick="tab(0)">Thylakoidmembran</button>
+    <button onclick="tab(1)">Calvin-Zyklus</button>
+    <button onclick="tab(2)">Zusammenspiel</button>
+  </div>
+</header>
+<main>
+<section class="panel on">
+  <div class="grid">
+    <div class="card">
+      <svg id="s0" viewBox="0 0 760 420" width="100%"></svg>
+      <div id="st0" class="status">Gebt zuerst eure Vorhersage ab.</div>
+    </div>
+    <div class="ctrl">
+            <div class="howto"><b>So funktioniert die Animation</b><ul><li>Ihr seht einen Ausschnitt der Thylakoidmembran: oben das Stroma, unten der Thylakoidinnenraum.</li><li>Die grünen Kästen sind die Bausteine in der Membran, rot ist die ATP-Synthase. Gelbe Kärtchen sind Protonen (H⁺).</li><li>Erst die Vorhersage abgeben, dann „Start“. Die Statuszeile unter dem Bild sagt, was gerade passiert. Die Zähler zählen mit.</li></ul></div>
+      <div class="card" id="pred">
+        <div class="big" style="margin-bottom:6px">Vorhersage</div>
+        <p style="margin:0 0 8px;font-size:16px">Bei der Fotosynthese wird O₂ frei. Aus welchem Ausgangsstoff stammen die Sauerstoffatome?</p>
+        <div class="btnrow"><button onclick="predict(0)">aus dem CO₂</button><button onclick="predict(1)">aus dem H₂O</button><button onclick="predict(2)">aus beiden</button></div>
+        <div id="predfb" style="margin-top:8px;font-size:16px;line-height:1.4"></div>
+      </div>
+      <div class="card">
+        <label class="toggle"><input type="checkbox" id="lt0" checked disabled> Licht an</label>
+        <div class="btnrow" style="margin-top:10px"><button id="go0" onclick="start0()" disabled>Start</button><button onclick="reset0()">Neu</button></div>
+      </div>
+      <div class="counters">
+        <div class="cnt"><b id="kO">0</b><span>O₂ frei</span></div>
+        <div class="cnt"><b id="kN">0</b><span>NADPH gebildet</span></div>
+        <div class="cnt"><b id="kH">0</b><span>H⁺ im Thylakoid­innenraum</span></div>
+        <div class="cnt"><b id="kA">0</b><span>ATP gebildet</span></div>
+      </div>
+      <p class="hint">Modell: Jedes e⁻ steht für zwei Elektronen, die Zahlen der Protonen sind gerundet. Die Energiestufen der Elektronen sind nicht dargestellt.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="grid">
+    <div class="card">
+      <svg id="s1" viewBox="0 0 760 420" width="100%"></svg>
+      <div id="st1" class="status">Startet mit Schritt 1.</div>
+    </div>
+    <div class="ctrl">
+      <div class="howto"><b>So funktioniert die Animation</b><ul><li>Jeder schwarze Punkt ist ein C-Atom. Ein Kärtchen mit 5 Punkten ist ein C₅-Körper, eines mit 3 Punkten ein C₃-Körper.</li><li>Gelb umrandet heißt: energiereich (nach der Reduktion).</li><li>Tippt die Schritte 1, 2 und 3 nacheinander an oder spielt mit „Ganze Runde“ einen Durchlauf ab. Eine Runde bindet 3 CO₂. Die Zähler zählen über mehrere Runden mit, „Neu“ setzt sie zurück.</li></ul></div>
+      <div class="card">
+        <div class="btnrow"><button id="cb0" onclick="cstep(0)">1 Fixierung</button><button id="cb1" onclick="cstep(1)" disabled>2 Reduktion</button><button id="cb2" onclick="cstep(2)" disabled>3 Regeneration</button></div>
+        <div class="btnrow" style="margin-top:10px"><button onclick="cauto()">Ganze Runde</button><button onclick="creset()">Neu</button></div>
+      </div>
+      <div class="counters">
+        <div class="cnt"><b id="cC">0</b><span>CO₂ gebunden</span></div>
+        <div class="cnt"><b id="cA">0</b><span>ATP verbraucht</span></div>
+        <div class="cnt"><b id="cN">0</b><span>NADPH verbraucht</span></div>
+        <div class="cnt"><b id="cZ">0</b><span>C₃-Körper zum Zucker</span></div>
+      </div>
+      <p class="task"><b>Bilanziert:</b> Wie viele Runden mit je 3 CO₂ braucht man für ein Glucosemolekül? Wie viel ATP und NADPH werden dafür verbraucht? Prüft eure Rechnung mit der Animation.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="grid">
+    <div class="card">
+      <svg id="s2" viewBox="0 0 760 420" width="100%"></svg>
+      <div id="st2" class="status">Licht und CO₂ sind vorhanden. Beide Teilprozesse laufen.</div>
+    </div>
+    <div class="ctrl">
+      <div class="howto"><b>So funktioniert die Animation</b><ul><li>Links die Thylakoide (Primärreaktion), rechts das Stroma (Calvin-Zyklus). Die Kärtchen auf den Pfeilen zeigen, was zwischen beiden hin- und herwandert.</li><li>Die Balken in der Mitte zeigen, wie viel ATP und NADPH gerade vorrätig ist.</li><li>Das Diagramm zeichnet die O₂-Abgabe (Linie) und die CO₂-Aufnahme (gestrichelt) der letzten 40 Sekunden auf.</li><li>Mit den Häkchen schaltet ihr Licht oder CO₂ ab. Wartet danach etwa 20 Sekunden.</li></ul></div>
+      <div class="card">
+        <label class="toggle"><input type="checkbox" id="lt2" checked onchange="sw2()"> Licht an</label>
+        <label class="toggle" style="margin-top:8px"><input type="checkbox" id="co2" checked onchange="sw2()"> CO₂ vorhanden</label>
+        <div class="btnrow" style="margin-top:10px"><button onclick="reset2()">Neu</button></div>
+      </div>
+      <p class="task"><b>Leitfrage:</b> Läuft der Calvin-Zyklus auch im Dunkeln? Schaltet das Licht aus und beobachtet die CO₂-Aufnahme. Erklärt den Verlauf mit ATP und NADPH. Sagt dann vorher, was ohne CO₂ mit der O₂-Abgabe passiert, und prüft.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+const B='#065A82',GR='#0B6650',CO='#B4431F',YE='#F2C230',VI='#6B4E9B';
+function pill(g,x,y,t,fill,stroke,fc,w,op){const G=el('g',{transform:`translate(${x},${y})`,opacity:op===undefined?1:op},g);w=w||Math.max(30,t.length*8+12);
+  el('rect',{x:-w/2,y:-11,width:w,height:22,rx:11,fill,stroke,'stroke-width':2},G);txt(G,0,5,t,{'text-anchor':'middle','font-size':13,'font-weight':700,fill:fc});return G;}
+const ease=f=>(1-Math.cos(Math.PI*Math.max(0,Math.min(1,f))))/2;
+const lerp=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+/* ================= Thylakoidmembran ================= */
+const s0=$('s0');const MT=150,MB=206,MY=(MT+MB)/2;
+const X={ps2:140,cyt:300,ps1:450,fnr:565,syn:680};
+let predOK=false,run0=false,t0c=0,hL=0,nO=0,nN=0,nA=0,flows=[],lastC=-1,synT=0,ev=[];
+const HP=[];let sd=4;const rr=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
+for(let i=0;i<60;i++)HP.push([30+rr()*700,MB+30+rr()*150]);
+function predict(i){predOK=true;$('go0').disabled=false;$('lt0').disabled=false;
+  $('predfb').innerHTML=(i===1?'<b style="color:#0B6650">Richtig vorhergesagt.</b> ':'<b style="color:#B4431F">Prüft eure Vorhersage.</b> ')+
+   'Versuch mit markiertem Sauerstoff (¹⁸O): Ist das Wasser markiert, ist auch das freigesetzte O₂ markiert. Ist das CO₂ markiert, bleibt das O₂ unmarkiert. Der Sauerstoff stammt also aus dem Wasser. Startet die Animation.';
+  $('st0').textContent='Startet die Animation.';}
+function start0(){if(!predOK)return;run0=true;$('st0').textContent='Licht trifft auf die beiden Fotosysteme.';}
+function reset0(){run0=false;hL=0;nO=0;nN=0;nA=0;flows=[];ev=[];lastC=-1;t0c=performance.now()/1000;$('lt0').checked=true;cnt0();}
+function cnt0(){$('kO').textContent=nO;$('kN').textContent=nN;$('kH').textContent=hL;$('kA').textContent=nA;}
+function fl(k,a,b,d,dur,cb){flows.push({k,a,b,t:-d,dur,cb});}
+function cycle(){ // ein Durchgang: 2 H2O -> O2, 4 e-, 2 NADPH, H+ in den Innenraum
+  fl('photon',[X.ps2-40,10],[X.ps2,MT-4],0,0.5);
+  fl('H2O',[X.ps2-70,MB+110],[X.ps2-6,MB+16],0,0.7);fl('H2O',[X.ps2-40,MB+130],[X.ps2+6,MB+16],0.1,0.7);
+  fl('O2',[X.ps2,MB+10],[X.ps2-20,MB+60],0.8,0.6,()=>{});
+  ev.push({t:1.5,f:()=>{fl('O2',[X.ps2-20,MB+60],[X.ps2-60,MT-50],0,1.2,()=>{nO++;cnt0();});}});
+  for(let i=0;i<4;i++)fl('H',[X.ps2,MB+14],[X.ps2-30+i*20,MB+45],0.8,0.5,()=>{hL++;cnt0();});
+  for(let i=0;i<2;i++)fl('e',[X.ps2+(i?8:-8),MY],[X.cyt+(i?8:-8),MY],0.9+i*0.15,0.9);
+  for(let i=0;i<4;i++)fl('H',[X.cyt-24+i*16,MT-40],[X.cyt-24+i*16,MB+40],1.8+i*0.1,0.8,()=>{hL++;cnt0();});
+  fl('photon',[X.ps1-40,10],[X.ps1,MT-4],1.9,0.5);
+  for(let i=0;i<2;i++)fl('e',[X.cyt+(i?8:-8),MY],[X.ps1+(i?8:-8),MY],1.9+i*0.15,0.9);
+  for(let i=0;i<2;i++)fl('e',[X.ps1+(i?8:-8),MY-8],[X.fnr,MT-16],2.9+i*0.15,0.6);
+  for(let i=0;i<2;i++){fl('NADP',[X.fnr-90+i*30,20],[X.fnr-20+i*40,MT-58],2.3+i*0.2,0.9);
+    fl('NADPH',[X.fnr-20+i*40,MT-58],[X.fnr-60+i*50,24+i*22],3.5+i*0.2,0.9,()=>{nN++;cnt0();});}
+}
+function synth(){hL-=3;cnt0();for(let i=0;i<3;i++)fl('H',[X.syn-12+i*12,MB+30],[X.syn-12+i*12,MT-30],i*0.1,0.8);
+  fl('ADP',[X.syn-90,40],[X.syn-40,MT-40],0,0.6);fl('ATP',[X.syn-40,MT-40],[X.syn-90,24],0.9,0.8,()=>{nA++;cnt0();});}
+let lastT=0;
+function step0(now){const t=now/1000,dt=Math.min(0.05,t-(lastT||t));lastT=t;
+  if(run0){const L=$('lt0').checked;const c=Math.floor((t-t0c)/4.2);
+    if(L&&c!==lastC){lastC=c;cycle();}
+    if(L){const ph=(t-t0c)%4.2;const M=['Licht regt Fotosystem II an. Wasser wird gespalten (Fotolyse): O₂ wird frei, die H⁺ bleiben im Thylakoidinnenraum.','Die Elektronen wandern zum Cytochromkomplex. Dabei werden H⁺ aus dem Stroma in den Thylakoidinnenraum gepumpt.','Licht regt Fotosystem I an. Die Elektronen gelangen zu einem Enzym auf der Stromaseite.','NADP⁺ nimmt Elektronen und H⁺ auf: NADPH entsteht. H⁺ strömen durch die ATP-Synthase zurück ins Stroma, dabei entsteht ATP.'];
+      const k=ph<0.8?0:ph<1.9?1:ph<2.9?2:3;if($('st0').textContent!==M[k]){$('st0').textContent=M[k];$('st0').className='status';}}
+    if(!L&&lastC!==-2){lastC=-2;$('st0').textContent='Licht aus: Es werden keine Elektronen mehr transportiert. Die ATP-Synthase läuft nur noch, bis der Protonenüberschuss im Innenraum abgebaut ist.';}
+    if(L&&lastC===-2){}
+    synT+=dt;if(hL>=10&&synT>(hL>24?1.0:2.2)){synT=0;synth();}}
+  flows.forEach(f=>{f.t+=dt;if(f.t>=f.dur&&!f.done){f.done=true;if(f.cb)f.cb();}});flows=flows.filter(f=>!f.done);
+  ev.forEach(e=>{e.t-=dt;if(e.t<=0&&!e.d){e.d=true;e.f();}});ev=ev.filter(e=>!e.d);
+}
+function draw0(){s0.innerHTML='';
+  el('rect',{x:0,y:0,width:760,height:MT,fill:'#EEF5DC'},s0);el('rect',{x:0,y:MB,width:760,height:420-MB,fill:'#D3EBBE'},s0);
+  txt(s0,12,MT-10,'Stroma',{'font-size':16,'font-weight':700,fill:'#4E6E16'});
+  txt(s0,12,408,'Thylakoidinnenraum',{'font-size':16,'font-weight':700,fill:'#2E6E2A'});
+  el('rect',{x:0,y:MT,width:760,height:MB-MT,fill:'#F7E9A8'},s0);
+  for(let x=6;x<760;x+=14){el('circle',{cx:x,cy:MT+5,r:5,fill:'#E3C860'},s0);el('circle',{cx:x,cy:MB-5,r:5,fill:'#E3C860'},s0);}
+  txt(s0,640,MB+22,'Thylakoidmembran',{'text-anchor':'end','font-size':14,'font-weight':700,fill:'#8A6A00'});
+  // H+ im Innenraum
+  for(let i=0;i<Math.min(hL,60);i++)pill(s0,HP[i][0],HP[i][1],'H⁺',YE,'#9A7A10','#1B2A38',28);
+  // Komplexe
+  const cx=(x,w,lab,col,sub)=>{el('rect',{x:x-w/2,y:MT-22,width:w,height:MB-MT+44,rx:14,fill:col,stroke:'#1B2A38','stroke-width':1.5},s0);
+    txt(s0,x,MY-2,lab,{'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#fff'});if(sub)txt(s0,x,MY+15,sub,{'text-anchor':'middle','font-size':11,fill:'#fff'});};
+  cx(X.ps2,100,'Fotosystem II','#2E7D32','mit Chlorophyll');cx(X.cyt,96,'Cytochrom-','#6B8E23','komplex');cx(X.ps1,100,'Fotosystem I','#2E7D32','mit Chlorophyll');
+  el('rect',{x:X.fnr-24,y:MT-38,width:48,height:28,rx:10,fill:'#8DB83A',stroke:'#1B2A38','stroke-width':1.5},s0);txt(s0,X.fnr,MT-19,'Enzym',{'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#1B2A38'});
+  el('rect',{x:X.syn-20,y:MT-12,width:40,height:MB-MT+40,rx:8,fill:CO},s0);el('circle',{cx:X.syn,cy:MT-30,r:26,fill:CO},s0);
+  txt(s0,X.syn,MT-26,'ATP-',{'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#fff'});txt(s0,X.syn,MT-13,'Synthase',{'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#fff'});
+  // Flüsse
+  flows.forEach(f=>{if(f.t<0)return;const p=lerp(f.a,f.b,ease(f.t/f.dur));
+    if(f.k==='photon'){el('path',{d:`M${f.a[0]},${f.a[1]} l10,15 l-10,15 l10,15 l-10,15 l10,15 l-10,15 l10,15`,fill:'none',stroke:'#E0A800','stroke-width':4,opacity:1-f.t/f.dur*0.5,transform:`translate(${(p[0]-f.a[0])*0.5},${p[1]-f.a[1]-80})`},s0);txt(s0,p[0]+14,Math.max(16,p[1]-90),'Licht',{'font-size':13,'font-weight':700,fill:'#B88A00'});}
+    else if(f.k==='e'){el('circle',{cx:p[0],cy:p[1],r:8,fill:'#FFE89A',stroke:'#9A7A10','stroke-width':1.5},s0);txt(s0,p[0],p[1]+4,'e⁻',{'text-anchor':'middle','font-size':10,'font-weight':700});}
+    else if(f.k==='H')pill(s0,p[0],p[1],'H⁺',YE,'#9A7A10','#1B2A38',28);
+    else if(f.k==='H2O')pill(s0,p[0],p[1],'H₂O','#BFE0F5',B,B);
+    else if(f.k==='O2')pill(s0,p[0],p[1],'O₂','#DCEEFF',B,B);
+    else if(f.k==='NADP')pill(s0,p[0],p[1],'NADP⁺','#fff',GR,GR);
+    else if(f.k==='NADPH')pill(s0,p[0],p[1],'NADPH',GR,GR,'#fff');
+    else if(f.k==='ADP')pill(s0,p[0],p[1],'ADP + P','#fff',CO,CO);
+    else if(f.k==='ATP')pill(s0,p[0],p[1],'ATP','#FCEEE8',CO,CO);});
+  if(!predOK){el('rect',{x:0,y:0,width:760,height:420,fill:'#fff',opacity:0.75},s0);txt(s0,380,215,'Erst die Vorhersage abgeben',{'text-anchor':'middle','font-size':22,'font-weight':700,fill:B});}
+}
+/* ================= Calvin-Zyklus ================= */
+const s1=$('s1');const ST={fix:[380,95],red:[590,285],reg:[170,285],out:[690,395]};
+let cs=0,cbusy=false,ctok=[],cT=0,CN={C:0,A:0,N:0,Z:0},cstate=[];
+function cbody(g,x,y,n,en,op){const G=el('g',{transform:`translate(${x},${y})`,opacity:op===undefined?1:op},g);const w=n*13+8;
+  el('rect',{x:-w/2,y:-11,width:w,height:22,rx:11,fill:en?'#FFF3C4':'#fff',stroke:en?'#C99A00':'#1B2A38','stroke-width':en?2.5:1.8},G);
+  for(let i=0;i<n;i++)el('circle',{cx:-w/2+10+i*13,cy:0,r:5,fill:'#1B2A38'},G);}
+function grid(c,n,cols,dx,dy){const o=[];for(let i=0;i<n;i++)o.push([c[0]+((i%cols)-(cols-1)/2)*dx,c[1]+(Math.floor(i/cols)-(Math.ceil(n/cols)-1)/2)*dy]);return o;}
+function setState(st){cstate=st;}
+function creset(){cs=0;cbusy=false;ctok=[];CN={C:0,A:0,N:0,Z:0};cnt1();setState(grid(ST.fix,3,1,0,28).map(p=>({k:'C5',p})));
+  ['cb0','cb1','cb2'].forEach((b,i)=>$(b).disabled=i!==0);$('st1').textContent='Startet mit Schritt 1.';$('st1').className='status';}
+function cnt1(){$('cC').textContent=CN.C;$('cA').textContent=CN.A;$('cN').textContent=CN.N;$('cZ').textContent=CN.Z;}
+function tok(k,a,b,t0,dur,o){ctok.push(Object.assign({k,a,b,t0,dur},o||{}));}
+function cstep(i,auto){if(cbusy||i!==cs)return;cbusy=true;ctok=[];cT=0;const c5=grid(ST.fix,3,1,0,28),c3f=grid(ST.fix,6,2,72,28),c3r=grid(ST.red,6,2,72,28);
+  if(i===0){setState([]);c5.forEach((p,j)=>tok('C5',p,p,0,1.3));
+    for(let j=0;j<3;j++)tok('CO2',[ST.fix[0]-160+j*40,8],[c5[j][0]+38,c5[j][1]],0,1.2,{end:1.25});
+    c3f.forEach(p=>tok('C3',p,p,1.3,1.4,{fadein:true}));c3f.forEach((p,j)=>tok('C3',p,c3r[j],2.7,1.4));
+    $('st1').textContent='Fixierung: Ein Enzym (Rubisco) bindet jedes CO₂ an einen C₅-Körper. Es entstehen sechs C₃-Körper.';CN.C+=3;}
+  if(i===1){c3r.forEach(p=>tok('C3',p,p,0,1.6));for(let j=0;j<6;j++){tok('ATP',[750,150+j*14],[ST.red[0]+40,ST.red[1]-30],j*0.12,1.0,{end:1.05});tok('NADPH',[750,240+j*14],[ST.red[0]+40,ST.red[1]+30],j*0.12+0.1,1.0,{end:1.05});
+      tok('ADP',[ST.red[0]+40,ST.red[1]-30],[700,64+j*9],1.3+j*0.08,0.9,{end:2.2});tok('NADP',[ST.red[0]+40,ST.red[1]+30],[640,64+j*9],1.3+j*0.08,0.9,{end:2.2});}
+    c3r.forEach(p=>tok('C3e',p,p,1.6,1.0));tok('C3e',c3r[5],ST.out,2.6,1.3,{end:3.9});const c3g=grid(ST.reg,5,2,72,28);
+    c3r.slice(0,5).forEach((p,j)=>tok('C3e',p,c3g[j],2.6,1.4));
+    $('st1').textContent='Reduktion: Mit ATP und NADPH aus der Primärreaktion werden die C₃-Körper energiereicher. Einer von sechs verlässt den Zyklus und wird zu Zucker.';CN.A+=6;CN.N+=6;CN.Z+=1;setState([]);}
+  if(i===2){const c3g=grid(ST.reg,5,2,72,28);c3g.forEach(p=>tok('C3e',p,p,0,1.4));for(let j=0;j<3;j++){tok('ATP',[20,150+j*14],[ST.reg[0]-30,ST.reg[1]-34],j*0.12,1.0,{end:1.05});tok('ADP',[ST.reg[0]-30,ST.reg[1]-34],[20,60+j*12],1.2+j*0.1,0.9,{end:2.1});}
+    const c5g=grid(ST.reg,3,1,0,28);c5g.forEach(p=>tok('C5',p,p,1.4,1.2,{fadein:true}));c5g.forEach((p,j)=>tok('C5',p,grid(ST.fix,3,1,0,28)[j],2.6,1.5));
+    $('st1').textContent='Regeneration: Unter ATP-Verbrauch werden aus fünf C₃-Körpern (15 C) drei C₅-Körper (15 C). Der Zyklus kann von vorn beginnen.';CN.A+=3;setState([]);}
+  cnt1();const endT=Math.max(...ctok.map(t=>t.t0+t.dur));
+  setTimeout(()=>{cbusy=false;ctok=[];cs=(cs+1)%3;['cb0','cb1','cb2'].forEach((b,k)=>$(b).disabled=k!==cs);
+    if(i===0)setState(c3r.map(p=>({k:'C3',p})));if(i===1)setState(grid(ST.reg,5,2,72,28).map(p=>({k:'C3e',p})));
+    if(i===2){setState(grid(ST.fix,3,1,0,28).map(p=>({k:'C5',p})));if(CN.Z%2===0)$('st1').innerHTML='Zwei Runden fertig: Zwei C₃-Körper ergeben ein Glucosemolekül (C₆). Verbraucht: '+CN.A+' ATP und '+CN.N+' NADPH für '+CN.C+' CO₂.';}
+    if(auto&&i<2)cstep(i+1,true);},endT*1000+150);}
+function cauto(){if(!cbusy)cstep(cs,true);}
+let cLast=0;
+function draw1(now){const dt=Math.min(0.05,(now-(cLast||now))/1000);cLast=now;if(cbusy)cT+=dt;s1.innerHTML='';
+  el('rect',{x:0,y:0,width:760,height:420,fill:'#EEF5DC'},s1);txt(s1,12,410,'Stroma',{'font-size':16,'font-weight':700,fill:'#4E6E16'});
+  // Kreis
+  const C=[380,260],R=150;el('ellipse',{cx:C[0],cy:C[1]-10,rx:R+40,ry:R-20,fill:'none',stroke:'#C6D6DE','stroke-width':18},s1);
+  [[-60,0],[60,0],[180,0]].forEach(()=>{});
+  const arr=(a,b)=>{const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);el('polygon',{points:`${b[0]},${b[1]} ${b[0]-14*Math.cos(ang-0.4)},${b[1]-14*Math.sin(ang-0.4)} ${b[0]-14*Math.cos(ang+0.4)},${b[1]-14*Math.sin(ang+0.4)}`,fill:'#9FB4C0'},s1);};
+  arr([520,140],[548,170]);arr([380,380],[340,380]);arr([210,170],[240,140]);
+  const lab=(p,t,c)=>{txt(s1,p[0],p[1],t,{'text-anchor':'middle','font-size':16,'font-weight':700,fill:c});};
+  lab([ST.fix[0],ST.fix[1]-50],'1 Fixierung',B);lab([ST.red[0]+20,ST.red[1]+64],'2 Reduktion',B);lab([ST.reg[0]-10,ST.reg[1]+64],'3 Regeneration',B);
+  txt(s1,ST.out[0],ST.out[1]-20,'→ Zucker',{'text-anchor':'middle','font-size':14,'font-weight':700,fill:VI});
+  cstate.forEach(s=>cbody(s1,s.p[0],s.p[1],s.k==='C5'?5:3,s.k==='C3e'));
+  ctok.forEach(t=>{const f=(cT-t.t0)/t.dur;if(f<0||f>1)return;
+    const p=lerp(t.a,t.b,ease(f));const op=t.fadein?Math.min(1,f*3):1;
+    if(t.k==='C5')cbody(s1,p[0],p[1],5,false,op);else if(t.k==='C3')cbody(s1,p[0],p[1],3,false,op);else if(t.k==='C3e')cbody(s1,p[0],p[1],3,true,op);
+    else if(t.k==='CO2')pill(s1,p[0],p[1],'CO₂','#E3E7EA','#5A6E7B','#5A6E7B');
+    else if(t.k==='ATP')pill(s1,p[0],p[1],'ATP','#FCEEE8',CO,CO);else if(t.k==='ADP')pill(s1,p[0],p[1],'ADP + P','#fff',CO,CO);
+    else if(t.k==='NADPH')pill(s1,p[0],p[1],'NADPH',GR,GR,'#fff');else if(t.k==='NADP')pill(s1,p[0],p[1],'NADP⁺','#fff',GR,GR);});
+  txt(s1,748,22,'aus der Primärreaktion',{'text-anchor':'end','font-size':13,fill:'#5A6E7B','font-weight':700});
+  el('rect',{x:14,y:10,width:270,height:52,rx:8,fill:'#fff',stroke:'#C6D6DE'},s1);cbody(s1,40,36,3,false);txt(s1,70,41,'C₃-Körper',{'font-size':13,fill:'#1B2A38'});
+  cbody(s1,160,36,3,true);txt(s1,190,41,'energiereich',{'font-size':13,fill:'#1B2A38'});
+}
+/* ================= Zusammenspiel ================= */
+const s2=$('s2');const TOT=30;let P={A:22,N:22},hist=[],t2=0,tk2=[],acc2={a:0,b:0};
+function reset2(){P={A:22,N:22};hist=[];t2=0;tk2=[];$('lt2').checked=true;$('co2').checked=true;sw2();}
+function sw2(){const L=$('lt2').checked,C=$('co2').checked;$('st2').className='status';
+  $('st2').textContent=L&&C?'Licht und CO₂ sind vorhanden. Beide Teilprozesse laufen.':!L&&C?'Licht aus. Beobachtet die CO₂-Aufnahme in den nächsten Sekunden.':L&&!C?'Kein CO₂. Beobachtet die O₂-Abgabe.':'Weder Licht noch CO₂.';}
+const sat=x=>x/(x+4);
+function step2(dt){const L=$('lt2').checked,C=$('co2').checked;
+  const Lr=L?1.15*sat(TOT-P.A)*sat(TOT-P.N)*1.6:0,Cr=C?1.0*sat(P.A)*sat(P.N)*1.6:0;
+  P.A=Math.max(0,Math.min(TOT,P.A+(3*Lr-3*Cr)*dt));P.N=Math.max(0,Math.min(TOT,P.N+(2*Lr-2*Cr)*dt));
+  t2+=dt;hist.push([t2,Lr,Cr]);hist=hist.filter(h=>t2-h[0]<40);
+  acc2.a+=Lr*dt*1.5;acc2.b+=Cr*dt*1.5;
+  if(acc2.a>=1){acc2.a-=1;tk2.push({k:'ATP',a:[300,95],b:[460,95],t:0});tk2.push({k:'NADPH',a:[300,125],b:[460,125],t:-0.3});}
+  if(acc2.b>=1){acc2.b-=1;tk2.push({k:'ADP',a:[460,190],b:[300,190],t:0});tk2.push({k:'NADP',a:[460,220],b:[300,220],t:-0.3});}
+  tk2.forEach(t=>t.t+=dt);tk2=tk2.filter(t=>t.t<1.4);}
+function draw2(){s2.innerHTML='';el('rect',{x:0,y:0,width:760,height:420,fill:'#FBFCF7'},s2);
+  const L=$('lt2').checked,C=$('co2').checked;
+  el('rect',{x:40,y:50,width:250,height:200,rx:16,fill:'#D3EBBE',stroke:GR,'stroke-width':2.5},s2);
+  txt(s2,165,78,'Thylakoide',{'text-anchor':'middle','font-size':17,'font-weight':700,fill:GR});txt(s2,165,98,'Primärreaktion',{'text-anchor':'middle','font-size':14,fill:GR});
+  el('rect',{x:470,y:50,width:250,height:200,rx:16,fill:'#EEF5DC',stroke:'#4E6E16','stroke-width':2.5},s2);
+  txt(s2,595,78,'Stroma',{'text-anchor':'middle','font-size':17,'font-weight':700,fill:'#4E6E16'});txt(s2,595,98,'Calvin-Zyklus',{'text-anchor':'middle','font-size':14,fill:'#4E6E16'});
+  if(L){el('path',{d:'M110,6 l10,12 l-10,12 l10,12',fill:'none',stroke:'#E0A800','stroke-width':4},s2);txt(s2,128,22,'Licht',{'font-size':13,'font-weight':700,fill:'#B88A00'});}
+  pill(s2,90,150,'H₂O','#BFE0F5',B,B);pill(s2,90,200,'O₂ ↑','#DCEEFF',B,B,40,L?1:0.25);
+  pill(s2,640,150,'CO₂','#E3E7EA','#5A6E7B','#5A6E7B',40,C?1:0.25);pill(s2,640,200,'Zucker','#fff',VI,VI,60);
+  // Pfeile
+  [[95,'ATP, NADPH',1],[205,'ADP + P, NADP⁺',-1]].forEach(a=>{const y=a[0]+15*a[2];el('line',{x1:300,y1:y,x2:460,y2:y,stroke:'#C6D6DE','stroke-width':3},s2);
+    const xh=a[2]>0?460:300;el('polygon',{points:`${xh},${y} ${xh-12*a[2]},${y-7} ${xh-12*a[2]},${y+7}`,fill:'#C6D6DE'},s2);});
+  tk2.forEach(t=>{if(t.t<0)return;const p=lerp(t.a,t.b,ease(t.t/1.4));
+    if(t.k==='ATP')pill(s2,p[0],p[1],'ATP','#FCEEE8',CO,CO);else if(t.k==='NADPH')pill(s2,p[0],p[1],'NADPH',GR,GR,'#fff');
+    else if(t.k==='ADP')pill(s2,p[0],p[1],'ADP + P','#fff',CO,CO);else pill(s2,p[0],p[1],'NADP⁺','#fff',GR,GR);});
+  // Vorräte
+  const bar=(x,lab,v,c)=>{txt(s2,x,262,lab,{'text-anchor':'middle','font-size':12,'font-weight':700,fill:c});};
+  [['ATP',P.A,CO,330],['NADPH',P.N,GR,400]].forEach(b=>{el('rect',{x:b[3],y:236,width:60,height:12,rx:6,fill:'#fff',stroke:'#C6D6DE'},s2);el('rect',{x:b[3],y:236,width:60*b[1]/TOT,height:12,rx:6,fill:b[2]},s2);txt(s2,b[3]+30,230,b[0]+'-Vorrat',{'text-anchor':'middle','font-size':12,'font-weight':700,fill:b[2]});});
+  // Diagramm
+  const gx=60,gy=290,gw=660,gh=100;el('rect',{x:gx,y:gy,width:gw,height:gh,fill:'#fff',stroke:'#C6D6DE'},s2);
+  const Xh=t=>gx+gw-(t2-t)/40*gw,Yh=v=>gy+gh-v/1.9*gh;
+  [[1,B,'O₂-Abgabe'],[2,'#5A6E7B','CO₂-Aufnahme']].forEach((q,qi)=>{let d='';hist.forEach(h=>d+=(d?'L':'M')+Xh(h[0]).toFixed(1)+','+Yh(h[q[0]]).toFixed(1));el('path',{d,fill:'none',stroke:q[1],'stroke-width':3,'stroke-dasharray':qi?'7 4':''},s2);
+    el('line',{x1:gx+10+qi*150,y1:gy+gh+20,x2:gx+36+qi*150,y2:gy+gh+20,stroke:q[1],'stroke-width':3,'stroke-dasharray':qi?'7 4':''},s2);txt(s2,gx+42+qi*150,gy+gh+25,q[2],{'font-size':13,'font-weight':700,fill:q[1]});});
+  txt(s2,gx+6,gy+16,'Rate',{'font-size':12,fill:'#5A6E7B','font-weight':700});txt(s2,gx+gw,gy+gh+25,'letzte 40 s',{'text-anchor':'end','font-size':13,fill:'#5A6E7B'});
+}
+/* ---------- Schleife ---------- */
+reset0();creset();reset2();
+let cur=0,l2=0;window.onTab=n=>{cur=n;};
+function loop(now){if(cur===0){step0(now);draw0();}else if(cur===1)draw1(now);else{const dt=Math.min(0.05,(now-(l2||now))/1000);l2=now;step2(dt);draw2();}
+  if(cur!==2)l2=0;requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+
+</body>
+</html>

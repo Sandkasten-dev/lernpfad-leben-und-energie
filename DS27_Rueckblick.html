@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS 27 · Rückblick Fotosynthese</title>
+<style>
+  :root{
+    --deep:#065A82; --coral:#B4431F; --green:#0B6650; --ink:#1B2A38; --muted:#5A6E7B;
+    --soft:#EAF2F6; --sand:#FCEEE8; --mint:#E9F6F2; --edge:#C6D6DE; --field:#F6FAFC;
+    --enzym:#8DB83A; --gelb:#F2C230; --violett:#6B4E9B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);font-family:Calibri,"Segoe UI",Carlito,Arial,sans-serif;}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:3px solid var(--deep);flex-wrap:wrap}
+  .kicker{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+  h1{font-family:Cambria,Georgia,serif;color:var(--deep);font-size:28px;margin:0}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tabs button{font:inherit;font-size:17px;font-weight:700;padding:8px 16px;border-radius:10px;border:2px solid var(--deep);background:#fff;color:var(--deep);cursor:pointer}
+  .tabs button.on{background:var(--deep);color:#fff}
+  main{padding:16px 24px 24px}
+  .panel{display:none}
+  .panel.on{display:block}
+  .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--field);border:1px solid var(--edge);border-radius:14px;padding:14px 16px}
+  .ctrl{display:flex;flex-direction:column;gap:12px}
+  label.big,.big{font-weight:700;font-size:18px;color:var(--deep)}
+  input[type=range]{width:100%;height:28px;accent-color:var(--deep)}
+  .scale{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-top:-6px}
+  .toggle{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;cursor:pointer}
+  .toggle input{width:22px;height:22px;accent-color:var(--green)}
+  .bars{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  .bar{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:10px;font-size:16px}
+  .track{height:20px;background:#fff;border:1px solid var(--edge);border-radius:10px;overflow:hidden}
+  .fill{height:100%;width:0;border-radius:10px;transition:width .15s linear}
+  .val{text-align:right;font-weight:700}
+  .status{font-size:18px;font-weight:700;padding:10px 14px;border-radius:10px;margin-top:8px;background:var(--soft);color:var(--deep);min-height:44px}
+  .status.warn{background:var(--sand);color:var(--coral)}
+  .status.ok{background:var(--mint);color:var(--green)}
+  .hint{font-size:15px;color:var(--muted);line-height:1.35;margin:0}
+  .task{background:var(--mint);border-left:5px solid var(--green);border-radius:8px;padding:10px 14px;font-size:16px;line-height:1.4}
+  .task b{color:var(--green)}
+ .howto{background:#fff;border:1px solid var(--edge);border-left:5px solid var(--deep);border-radius:8px;padding:10px 14px;font-size:15.5px;line-height:1.42}
+ .howto b{color:var(--deep)}
+ .howto ul{margin:4px 0 0;padding-left:18px}
+
+  svg text{font-family:Calibri,"Segoe UI",Carlito,Arial,sans-serif}
+  canvas{width:100%;display:block;background:#fff;border:1px solid var(--edge);border-radius:10px}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+  .btnrow button,button.act{font:inherit;font-size:16px;font-weight:700;padding:8px 14px;border-radius:9px;border:2px solid var(--deep);background:#fff;color:var(--deep);cursor:pointer}
+  .btnrow button:hover,button.act:hover{background:var(--soft)}
+  .btnrow button.on{background:var(--deep);color:#fff}
+  .btnrow button:disabled{opacity:.4;cursor:default}
+  .btnrow button.coral{border-color:var(--coral);color:var(--coral)}
+  .counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+  .cnt{background:#fff;border:1px solid var(--edge);border-radius:10px;padding:8px 10px;text-align:center}
+  .cnt b{display:block;font-size:26px;color:var(--deep);line-height:1.1}
+  .cnt span{font-size:14px;color:var(--muted)}
+  .stepinfo{font-size:17px;line-height:1.4;min-height:72px}
+  .stepinfo h3{margin:0 0 4px;font-size:19px;color:var(--deep)}
+  select{font:inherit;font-size:16px;padding:4px 6px;border-radius:6px;border:1px solid var(--edge)}
+
+ .wrap{max-width:900px;margin:0 auto}
+ .intro{background:var(--sand);border-left:5px solid var(--coral);border-radius:8px;padding:12px 16px;font-size:17px;line-height:1.45;margin-bottom:16px}
+ .intro b{color:var(--coral)}
+ .q{background:var(--field);border:1px solid var(--edge);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+ .q .ds{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+ .q .qt{font-size:18px;font-weight:700;color:var(--ink);margin:4px 0 10px;line-height:1.35}
+ .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ @media (max-width:700px){.opts{grid-template-columns:1fr}}
+ .opts button{font:inherit;font-size:16px;text-align:left;padding:10px 12px;border-radius:9px;border:2px solid var(--edge);background:#fff;color:var(--ink);cursor:pointer;min-height:48px}
+ .opts button:hover:not(:disabled){border-color:var(--deep)}
+ .opts button.right{border-color:var(--green);background:var(--mint);font-weight:700}
+ .opts button.wrong{border-color:var(--coral);background:var(--sand)}
+ .opts button:disabled{cursor:default}
+ .fb{margin-top:10px;font-size:16px;line-height:1.4;display:none}
+ .fb.on{display:block}
+ .score{position:sticky;top:0;background:#fff;z-index:2;padding:10px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--edge);margin-bottom:14px}
+ .score b{font-size:20px;color:var(--deep)}
+ .end{display:none}
+ .end.on{display:block}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="kicker">Doppelstunde 27 · Rückblick nach den Ferien</div><h1>Wo stand die Mission?</h1></div>
+</header>
+<main><div class="wrap">
+  <div class="intro"><b>Mission Mars · Rückblick.</b> Vor den Ferien habt ihr herausgefunden, wie Blätter Licht einfangen und was in der Thylakoidmembran passiert. Prüft zu zweit, was davon noch sitzt. Tippt pro Frage <b>eine</b> Antwort an. Danach seht ihr, ob sie stimmt, und eine kurze Erklärung. Lest die Erklärung auch, wenn ihr richtig lagt.</div>
+  <div class="score"><span>Richtig: <b id="sc">0</b> von <b id="tot">0</b></span><span id="done" style="color:var(--muted)">beantwortet: 0</span><button class="act" onclick="neu()">Alles neu</button></div>
+  <div id="qs"></div>
+  <div id="end" class="end task"><b>Geschafft.</b> Notiert euch die Fragen, bei denen ihr falsch lagt, und schaut dazu in euren Unterlagen nach. <br><b>Offen geblieben ist vor den Ferien:</b> Wofür braucht die Pflanze ATP und NADPH – und wo bleibt das CO₂?</div>
+  <p class="hint" style="margin-top:12px">Fragen zu den Doppelstunden 19 bis 25. Eigene Zusammenstellung.</p>
+</div></main>
+<script>
+const Q=[{"ds": "DS 19", "q": "Eine Weide nimmt in fünf Jahren 74 kg zu. Die Erde im Topf verliert dabei nur 57 g. Woraus stammt der größte Teil der Masse?", "o": ["aus Mineralstoffen im Boden", "aus Kohlenstoffdioxid aus der Luft und aus Wasser", "aus dem Dünger", "aus dem Sonnenlicht"], "r": 1, "e": "Die Kohlenstoffatome der Biomasse stammen aus dem CO₂ der Luft, dazu kommt Wasser. Licht liefert Energie, aber keinen Stoff."}, {"ds": "DS 19", "q": "Welche Gleichung beschreibt die Fotosynthese?", "o": ["6 CO₂ + 6 H₂O  →  C₆H₁₂O₆ + 6 O₂", "C₆H₁₂O₆ + 6 O₂  →  6 CO₂ + 6 H₂O", "6 CO₂ + 6 O₂  →  C₆H₁₂O₆ + 6 H₂O", "6 O₂ + 6 H₂O  →  C₆H₁₂O₆ + 6 CO₂"], "r": 0, "e": "Edukte sind CO₂ und Wasser, Produkte Glucose und Sauerstoff; die Energie liefert das Licht. Die zweite Gleichung ist die Zellatmung."}, {"ds": "DS 20", "q": "Warum ist ein Laubblatt so dünn und flach gebaut?", "o": ["Damit die Pflanze Gewicht spart.", "Weil die Fotosynthese nur in der Epidermis stattfindet.", "Große Oberfläche für das Licht und kurze Wege für das CO₂ zu den Zellen.", "Damit möglichst wenig Chlorophyll gebraucht wird."], "r": 2, "e": "Eine große Fläche fängt viel Licht ein. Weil das Blatt dünn ist, gelangt das CO₂ über die Spaltöffnungen schnell zu allen Zellen."}, {"ds": "DS 20", "q": "Wo im Chloroplasten liegen die Fotosysteme mit dem Chlorophyll?", "o": ["in der äußeren Hüllmembran", "im Stroma", "in der Thylakoidmembran", "im Zellkern"], "r": 2, "e": "Die Fotosysteme sitzen in der Thylakoidmembran. Die gestapelten Thylakoide (Grana) vergrößern die Membranfläche."}, {"ds": "DS 21", "q": "Bei der Chromatographie wandern die Carotine am weitesten. Warum?", "o": ["Sie lösen sich gut im Laufmittel und haften wenig am Papier.", "Sie sind die schwersten Farbstoffe.", "Sie sind gelb.", "Von ihnen ist am meisten im Blatt."], "r": 0, "e": "Die Stoffe trennen sich, weil sie sich verschieden gut im Laufmittel (mobile Phase) lösen und verschieden stark am Papier (stationäre Phase) haften."}, {"ds": "DS 22", "q": "Ein Blatt sieht grün aus, weil …", "o": ["Chlorophyll grünes Licht besonders stark absorbiert.", "Chlorophyll grünes Licht wenig absorbiert; es wird reflektiert oder durchgelassen.", "Pflanzen grünes Licht in Zucker umwandeln.", "die Carotinoide grün sind."], "r": 1, "e": "Wir sehen das Licht, das nicht absorbiert wird. Chlorophyll absorbiert vor allem blaues und rotes Licht, grünes nur wenig."}, {"ds": "DS 22", "q": "Was zeigt das Wirkungsspektrum?", "o": ["wie viel Licht ein Farbstoff bei jeder Wellenlänge absorbiert", "welche Farben ein Blatt reflektiert", "wie stark die Fotosynthese bei jeder Wellenlänge abläuft", "wie hell eine Lampe ist"], "r": 2, "e": "Das Wirkungsspektrum misst die Fotosyntheserate (z. B. O₂-Bildung) je Wellenlänge. Das Absorptionsspektrum zeigt dagegen, wie viel Licht ein Pigment aufnimmt."}, {"ds": "DS 23", "q": "Was gilt am Lichtkompensationspunkt?", "o": ["Es findet keine Fotosynthese statt.", "Die Pflanze atmet nicht.", "Die Fotosynthese ist am stärksten.", "Die Fotosynthese bindet genauso viel CO₂, wie die Zellatmung freisetzt."], "r": 3, "e": "Fotosynthese und Zellatmung laufen beide. Am Kompensationspunkt gleichen sie sich aus: Die Netto-Fotosynthese ist null."}, {"ds": "DS 23", "q": "Eine Lichtkurve steigt bei hoher Lichtstärke nicht mehr an. Was ist die beste Erklärung?", "o": ["Ein anderer Faktor, zum Beispiel CO₂ oder die Temperatur, begrenzt jetzt.", "Das Licht hat die Pflanze geschädigt.", "Die Zellatmung hört auf.", "Das Chlorophyll ist aufgebraucht."], "r": 0, "e": "Prinzip des begrenzenden Faktors: Die Rate wird von dem Faktor bestimmt, der gerade am knappsten ist."}, {"ds": "DS 24", "q": "Was trifft auf Schattenblätter zu?", "o": ["Sie sind dicker als Sonnenblätter.", "Sie erreichen ihren Kompensationspunkt schon bei geringer Lichtstärke.", "Sie betreiben keine Zellatmung.", "Sie erreichen die höchste Fotosyntheserate."], "r": 1, "e": "Schattenblätter sind dünn und atmen wenig. Deshalb lohnt sich die Fotosynthese schon bei wenig Licht; die Sättigung erreichen sie aber früher und niedriger."}, {"ds": "DS 25", "q": "Woher stammt der Sauerstoff, den Pflanzen abgeben?", "o": ["aus dem CO₂", "aus der Glucose", "aus dem Wasser", "aus der Luft"], "r": 2, "e": "Hill und Ruben/Kamen: Der Sauerstoff entsteht bei der Spaltung des Wassers (Fotolyse) an Fotosystem II."}, {"ds": "DS 25", "q": "Was liefern die lichtabhängigen Reaktionen?", "o": ["Glucose und O₂", "ATP, NADPH und O₂", "CO₂ und Wasser", "ATP und CO₂"], "r": 1, "e": "In der Thylakoidmembran entstehen O₂, NADPH und ATP. Glucose entsteht hier noch nicht."}, {"ds": "DS 25", "q": "Wohin strömen die Protonen durch die ATP-Synthase im Chloroplasten?", "o": ["vom Stroma in den Thylakoidinnenraum", "vom Intermembranraum in die Matrix", "aus dem Cytoplasma ins Stroma", "vom Thylakoidinnenraum ins Stroma"], "r": 3, "e": "Die Protonen werden in den Thylakoidinnenraum gepumpt und strömen durch die ATP-Synthase zurück ins Stroma. Intermembranraum und Matrix gibt es im Mitochondrium."}];
+const $=id=>document.getElementById(id);
+let ans=[];
+function build(){const box=$('qs');box.innerHTML='';ans=Q.map(()=>null);
+  Q.forEach((q,i)=>{const d=document.createElement('div');d.className='q';
+    const ds=document.createElement('div');ds.className='ds';ds.textContent=(i+1)+' · '+q.ds;d.appendChild(ds);
+    const t=document.createElement('div');t.className='qt';t.textContent=q.q;d.appendChild(t);
+    const o=document.createElement('div');o.className='opts';
+    q.o.forEach((s,k)=>{const b=document.createElement('button');b.textContent=s;b.addEventListener('click',()=>pick(i,k,o,fb));o.appendChild(b);});
+    d.appendChild(o);const fb=document.createElement('div');fb.className='fb';d.appendChild(fb);box.appendChild(d);});
+  $('tot').textContent=Q.length;upd();}
+function pick(i,k,o,fb){if(ans[i]!==null)return;ans[i]=k;const q=Q[i];
+  [...o.children].forEach((b,j)=>{b.disabled=true;if(j===q.r)b.classList.add('right');else if(j===k)b.classList.add('wrong');});
+  fb.innerHTML='';const s=document.createElement('b');s.textContent=k===q.r?'Richtig. ':'Nicht ganz. ';s.style.color=k===q.r?'var(--green)':'var(--coral)';
+  fb.appendChild(s);fb.appendChild(document.createTextNode(q.e));fb.classList.add('on');upd();}
+function upd(){const n=ans.filter(a=>a!==null).length;$('sc').textContent=ans.filter((a,i)=>a===Q[i].r).length;$('done').textContent='beantwortet: '+n;$('end').classList.toggle('on',n===Q.length);}
+function neu(){build();window.scrollTo(0,0);}
+build();
+</script>
+</body>
+</html>
