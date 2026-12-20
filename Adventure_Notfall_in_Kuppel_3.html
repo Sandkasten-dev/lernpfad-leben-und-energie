@@ -73,6 +73,8 @@ select,input[type=text]{font:inherit;font-size:16px;padding:6px 8px;background:#
 .note{font-size:13px;color:var(--mut);margin-top:10px}
 .star{color:#ffd84a}
 svg text{font-family:Verdana,Arial,sans-serif}
+#cap{position:absolute;left:0;right:0;bottom:7%;text-align:center;color:#f2c230;font-weight:bold;font-size:clamp(16px,2.6vw,28px);letter-spacing:.08em;text-shadow:2px 2px 0 #000;pointer-events:none;display:none;transition:opacity .4s;opacity:0}
+#skip{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;border:2px solid #fff;font-weight:bold;font-size:14px;padding:8px 12px;cursor:pointer;display:none}
 #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5%;gap:10px;text-align:center}
 #title .tb{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 #title p{margin:0;background:rgba(0,0,0,.7);padding:6px 12px;font-size:clamp(13px,1.6vw,16px);max-width:90%}
@@ -95,6 +97,7 @@ svg text{font-family:Verdana,Arial,sans-serif}
       <div id="fade"></div>
       <div id="fadeTxt"></div>
       <div id="dlg"></div>
+      <div id="cap"></div><button id="skip">Überspringen ▶▶</button>
       <div id="title" style="display:none"></div>
     </div>
   </div>
@@ -927,14 +930,14 @@ $('bLupe').onclick=()=>{if(!started)return;showHS=performance.now()+2500;sfx('cl
 
 /* ---------- Menü / Start ---------- */
 $('bMenu').onclick=()=>{if(!started)return;
-  openPanel('Menü',`<div class="row"><button class="btn" id="mRes">Weiterspielen</button><button class="btn" id="mNew">Neues Spiel (Fortschritt löschen)</button></div>
+  openPanel('Menü',`<div class="row"><button class="btn" id="mRes">Weiterspielen</button><button class="btn" id="mIntro">Intro-Film ansehen</button><button class="btn" id="mNew">Neues Spiel (Fortschritt löschen)</button></div>
   <div class="box" style="margin-top:10px"><b>So spielst du</b><ul style="margin:6px 0 0;padding-left:20px">
   <li>Tippe auf Dinge im Bild: Deine Figur geht hin und untersucht oder benutzt sie.</li>
   <li>Gegenstand benutzen: unten im Inventar antippen, dann das Ziel im Bild.</li>
   <li>🔍 zeigt kurz alle Stellen, die man antippen kann. ORBI gibt Hinweise.</li>
   <li>Der Spielstand wird automatisch auf diesem Gerät gespeichert.</li></ul></div>
   <p class="note">Eigene Geschichte, eigene Figuren und eigene Pixelgrafik. Fachliche Modelle sind vereinfacht, Zahlenwerte sind Modellwerte. Inhalte über dem grundlegenden Niveau sind mit ★ markiert.</p>`);
-  $('mRes').onclick=()=>closePanel();$('mNew').onclick=()=>{if($('mNew').dataset.sure){closePanel();newGame();}else{$('mNew').dataset.sure=1;$('mNew').textContent='Wirklich? Nochmal tippen';}};};
+  $('mRes').onclick=()=>closePanel();$('mIntro').onclick=()=>{closePanel();startCut(null);};$('mNew').onclick=()=>{if($('mNew').dataset.sure){closePanel();newGame();}else{$('mNew').dataset.sure=1;$('mNew').textContent='Wirklich? Nochmal tippen';}};};
 function newGame(){S=fresh();bgCache={};renderInv();updateTop();enterRoom('labor',150);save();intro();}
 async function intro(){busy=true;
   await say([['Erzähler','Sol 214. Seit drei Tagen tobt ein Staubsturm über der Marsstation. Die Solarpaneele liefern kaum noch Strom.'],
@@ -947,7 +950,89 @@ async function intro(){busy=true;
 function titleScreen(){const t=$('title');t.style.display='flex';const sv=load();
   t.innerHTML=`<p><b style="color:#f2c230">Ein Fotosynthese-Abenteuer</b> · etwa 25 Minuten · Spielstand wird auf diesem Gerät gespeichert</p><div class="tb">${sv?'<button class="bigbtn" id="tCont">Weiterspielen</button>':''}<button class="bigbtn" id="tNew">${sv?'Neues Spiel':'Spiel starten'}</button></div>`;
   if(sv)$('tCont').onclick=()=>{S=sv;t.style.display='none';started=true;bgCache={};renderInv();updateTop();enterRoom(S.room,S.room==='labor'?150:null,null);};
-  $('tNew').onclick=()=>{t.style.display='none';started=true;newGame();};}
+  $('tNew').onclick=()=>{t.style.display='none';started=true;S=fresh();renderInv();updateTop();enterRoom('labor',150);startCut(()=>newGame());};}
+
+/* ---------- Intro-Film (ca. 18 s, 4 Einstellungen) ---------- */
+let cut=null;// {t, done}
+const CUT_LEN=18,CUT_SC=[0,4.5,9,13.5];
+const CAPS=['Auf dem Weg zum Mars …','Marsstation · Sol 214','Labor, Kuppel 3',''];
+function startCut(done){cut={t:0,done};$('cap').style.display='block';$('skip').style.display='block';busy=true;}
+function endCut(){if(!cut)return;const d=cut.done;cut=null;$('cap').style.display='none';$('skip').style.display='none';busy=false;
+  $('fade').classList.add('on');setTimeout(()=>{$('fade').classList.remove('on');d&&d();},450);}
+function cutFade(lt,len){// Schwarzblende am Anfang/Ende jeder Einstellung
+  const a=Math.max(0,1-lt/0.4,1-(len-lt)/0.4);if(a>0){g.globalAlpha=Math.min(1,a);R(0,0,W,H,'#000');g.globalAlpha=1;}}
+function drawCut(dt){cut.t+=dt;const t=cut.t;if(t>=CUT_LEN){endCut();return;}
+  let k=3;for(let i=3;i>=0;i--)if(t>=CUT_SC[i]){k=i;break;}const lt=t-CUT_SC[k],len=(CUT_SC[k+1]||CUT_LEN)-CUT_SC[k];
+  [cut1,cut2,cut3,cut4][k](lt,len,t);cutFade(lt,len);
+  const c=$('cap');if(c.textContent!==CAPS[k])c.textContent=CAPS[k];c.style.opacity=CAPS[k]&&lt>0.4&&lt<len-0.4?1:0;}
+// 1 · Flug zum Mars
+function cut1(lt,len,t){R(0,0,W,H,'#03030c');
+  for(let i=0;i<90;i++){const a=i*2.399,sp=0.15+((i*37)%10)/40;let d=((i*53)%100)/100+lt*sp;d=d%1;const r=d*d*220;
+    const x=160+Math.cos(a)*r,y=90+Math.sin(a)*r;const L=Math.max(1,d*6);line(x,y,x+Math.cos(a)*L,y+Math.sin(a)*L,d>.5?'#fff':'#8890b0');}
+  const q=lt/len,mr=6+q*q*64,mx=220-q*40,my=70+q*15;
+  ell(mx,my,mr,mr,'#7a2e18');ell(mx-mr*0.1,my-mr*0.1,mr*0.9,mr*0.9,'#c8562a');
+  if(mr>14){ell(mx+mr*0.3,my-mr*0.2,mr*0.25,mr*0.15,'#a8401e');ell(mx-mr*0.4,my+mr*0.3,mr*0.2,mr*0.12,'#a8401e');ell(mx-mr*0.2,my-mr*0.75,mr*0.3,mr*0.08,'#f0e0d0');}
+  // Raumschiff
+  const sx=40+q*120,sy=130-q*40,s=1;
+  R(sx,sy,22,6,'#d8dce8');R(sx+22,sy+1,4,4,'#d8dce8');R(sx+26,sy+2,2,2,'#d8dce8');R(sx+4,sy-3,10,3,'#9aa4b8');R(sx+4,sy+6,10,3,'#9aa4b8');
+  R(sx+16,sy+1,4,2,'#6fe3ff');const fl=Math.floor(t*20)%2;R(sx-4-fl*2,sy+1,4+fl*2,4,'#ffb030');R(sx-2,sy+2,2,2,'#fff6a0');}
+// 2 · Überblick Marsstation (Kameraschwenk)
+function cut2(lt,len,t){const ox=-Math.round(lt/len*150);
+  for(let y=0;y<110;y++)R(0,y,W,1,y<40?'#6a2a1a':(y<80?'#a8482a':'#d0784a'));
+  ell(250,30,6,6,'#f0e8c8');// ferne Sonne
+  // Hügel
+  for(let x=0;x<W;x++){const X=x-ox*0.4;const h=92+Math.sin(X*0.03)*8+Math.sin(X*0.011)*10;R(x,h,1,110-h+70,'#8a3a20');}
+  R(0,110,W,70,'#b4542a');dith(0,110,W,70,'#c8622e',3);
+  const X=v=>v+ox;
+  // Solarfelder
+  for(let i=0;i<5;i++){const x=X(20+i*18);R(x,118,14,6,'#2a3a6a');dith(x,118,14,6,'#4a6aaa',2);R(x+6,124,2,4,'#555');}
+  // Habitat-Zylinder
+  R(X(130),112,40,18,'#c8ccd6');ell(X(130),121,4,9,'#a8acb6');ell(X(170),121,4,9,'#e8ecf4');R(X(140),116,4,4,'#6fe3ff');R(X(152),116,4,4,'#6fe3ff');
+  // Kuppeln 1–3
+  [[205,'K1',22,false],[255,'K2',18,false],[315,'K3',26,true]].forEach(([x,n,r,three])=>{const cx=X(x);ell(cx,128,r,r*0.8,'#3d7f99');ell(cx,128,r-2,r*0.8-2,three?'#2a6a50':'#2a5a70');dith(cx-r+2,128-r*0.8+2,2*r-4,r*0.8-2,'#8fd4e0',4);
+    R(cx-r-2,128,2*r+4,r,'#b4542a');dith(cx-r-2,128,2*r+4,r,'#c8622e',3);R(cx-r-2,128,2*r+4,2,'#8a3a20');if(three){for(let i=0;i<5;i++)plant(cx-12+i*6,127,6,0.25,t,'');}ptxt(n,cx-3,132,'#fff');});
+  // Verbindungsgänge
+  R(X(170),122,14,4,'#93a3b8');R(X(227),124,10,4,'#93a3b8');R(X(273),124,16,4,'#93a3b8');
+  // Antenne + Rover
+  R(X(380),80,2,46,'#93a3b8');ell(X(381),80,6,2,'#c8ccd6');if(Math.floor(t*2)%2)P(X(381),76,'#ff3030');
+  R(X(400),132,22,7,'#e8e0c8');ell(X(404),140,3,3,'#333');ell(X(418),140,3,3,'#333');R(X(412),128,6,4,'#6fe3ff');
+  // Staub weht auf
+  for(let i=0;i<60;i++){const x=(i*41+t*90*(1+(i%3)))%W,y=60+(i*17+Math.sin(t*2+i)*6)%110;P(x,y,i%2?'#e88c4e':'#f0b080');}}
+// 3 und 4 · Labor über die Schulter, dann Schwenk
+function labScene(ox,lt,t,pan){
+  R(0,0,W,H,'#2b3850');for(let x=0;x<W*2;x+=40)R(x+ox,0,1,110,'#33415a');
+  R(0,100,W,4,'#93a3b8');R(0,104,W,76,'#c8ccd6');R(0,104,W,2,'#e8ecf4');// Arbeitsplatte
+  // Regal hinten
+  R(ox+40,30,120,3,'#5c6b82');for(let i=0;i<7;i++){R(ox+46+i*16,18,8,12,['#e04040','#4a8af0','#f2c230','#3fa34d'][i%4]);R(ox+46+i*16,16,8,2,'#ddd');}
+  // Reagenzglasständer vor der Person
+  R(ox+100,88,44,4,'#8a6238');for(let i=0;i<5;i++){R(ox+104+i*8,66,4,22,'#d8f0f8');R(ox+104+i*8,78,4,10,['#3fa34d','#86dc6f','#a59a3c','#3fa34d','#f2c230'][i]);}
+  // Chromatografie-Kammer
+  const cx=ox+190;R(cx,54,26,46,'#3d7f99');dith(cx,54,26,46,'#8fd4e0',2);R(cx-2,50,30,5,'#93a3b8');R(cx+10,58,6,38,'#f4f4ec');
+  R(cx+10,62,6,3,'#e8901e');R(cx+10,74,6,3,'#2f8f6a');R(cx+10,79,6,3,'#8aa83a');R(cx+10,86,6,3,'#e8d23a');
+  // Mikroskop
+  const mx=ox+250;R(mx,90,30,10,'#1b2238');R(mx+18,46,8,44,'#1b2238');R(mx+6,40,22,8,'#1b2238');R(mx+2,70,18,4,'#1b2238');R(mx+8,36,6,6,'#33405a');R(mx+4,74,10,6,'#6fe3ff');
+  // Monitor mit Alarm
+  const vx=ox+310;R(vx,30,70,50,'#5c6b82');R(vx+4,34,62,42,'#0b2626');R(vx+32,80,6,20,'#5c6b82');
+  const al=Math.floor(t*3)%2;ptxt('ALARM',vx+10,40,al?'#e04040':'#601010');ptxt('O2  19,8%',vx+10,50,'#f2c230');ptxt('FS-RATE 5%',vx+10,58,'#f2c230');R(vx+10,66,6,4,'#38e07a');R(vx+10,66,48,4,'#123');R(vx+10,66,3,4,'#e04040');
+  // Dinge auf dem Tisch
+  R(ox+150,128,40,26,'#2a4a8a');R(ox+152,130,36,22,'#3a5aa0');ptxt('LOGBUCH',ox+154,136,'#f2c230');R(ox+156,144,26,1,'#9ab');R(ox+156,148,20,1,'#9ab');
+  ell(ox+240,130,14,5,'#a8c8d0');ell(ox+240,129,12,4,'#e8f4f8');ell(ox+237,129,3,1,'#3fa34d');ell(ox+290,138,14,5,'#a8c8d0');ell(ox+290,137,12,4,'#e8f4f8');
+  R(ox+350,120,10,30,'#d8f0f8');R(ox+350,134,10,16,'#3fa34d');R(ox+348,118,14,3,'#93a3b8');
+  // Pflanzenschale
+  R(ox+400,88,36,12,'#6b4a2a');for(let i=0;i<4;i++)plant(ox+406+i*8,88,12,0.2,t,'');
+  // Person von hinten (vorne links, groß)
+  const px=Math.round(ox*1.6)+30,breath=Math.round(Math.sin(t*2)*1);
+  if(px>-140){
+    // Arm mit Pipette (bewegt sich)
+    const arm=Math.sin(t*2.2)*4;R(px+92,128+breath,30,12,'#e8742a');R(px+114,106+arm,10,26-arm,'#e8742a');R(px+116,98+arm,10,10,'#c68a5e');R(px+120,72+arm,3,28,'#e8f0f4');R(px+119,66+arm,5,8,'#e04040');
+    // Schultern und Rücken
+    ell(px+60,170+breath,62,44,'#b85a1e');ell(px+60,172+breath,58,40,'#e8742a');R(px+58,136+breath,4,44,'#a8481a');
+    // Nacken, Kopf von hinten
+    R(px+50,112+breath,20,16,'#c68a5e');ell(px+60,96+breath,24,26,'#3b2418');ell(px+60,90+breath,22,22,'#4a2e1e');
+    ell(px+37,100+breath,4,6,'#c68a5e');ell(px+83,100+breath,4,6,'#c68a5e');// Ohren
+    R(px+44,126+breath,32,4,'#a8481a');ptxt('K3',px+80,150+breath,'#fff');}}
+function cut3(lt,len,t){labScene(-Math.round(lt*3),lt,t);}
+function cut4(lt,len,t){const q=lt/len,e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;labScene(-13-Math.round(e*200),lt,t,true);}
 
 /* ---------- Hauptschleife ---------- */
 let last=performance.now(),T=0;
@@ -965,7 +1050,9 @@ function drawTitle(t){R(0,0,W,H,'#120806');for(let i=0;i<60;i++)P((i*71)%W,(i*37
   if(Math.floor(t*2)%2)ptxt('ALARM: O2 SINKT',130,72,'#e04040');}
 function ptxtBig(s,x,y,c){// doppelte Größe
   let cx=x;for(const ch of s){const f=FONT[ch]||FONT[' '];for(let r=0;r<5;r++){const v=parseInt(f[r],16);for(let b=0;b<3;b++)if(v&(4>>b)){R(cx+b*3,y+r*3,3,3,'#000');R(cx+b*3-1,y+r*3-1,3,3,c);}}cx+=13;}}
+$('skip').onclick=e=>{e.stopPropagation();sfx('click');endCut();};
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+  if(cut){drawCut(dt);requestAnimationFrame(loop);return;}
   if(!started){drawTitle(T);requestAnimationFrame(loop);return;}
   const room=ROOMS[S.room];const key=bgKey();
   if(!bgCache[key]){const off=document.createElement('canvas');off.width=W;off.height=H;const saveG=g;
@@ -985,7 +1072,7 @@ function drawInto(ctx,fn){const old=g;window.__g=ctx;gSwap(ctx);try{fn();}finall
 function gSwap(ctx){g=ctx;}
 
 /* Debug-/Testschnittstelle */
-window.G={get S(){return S;},F,go,enterRoom,ROOMS,give,setF,hintText};
+window.G={seek:s=>{if(cut)cut.t=s;},get cut(){return !!cut;},get S(){return S;},F,go,enterRoom,ROOMS,give,setF,hintText};
 
 fit();renderInv();titleScreen();requestAnimationFrame(loop);
 </script>
