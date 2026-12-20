@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notfall in Kuppel 3 · Ein Fotosynthese-Abenteuer</title>
+<style>
+:root{--bg:#0b0d18;--panel:#141a33;--edge:#7d8fc7;--hi:#f2c230;--txt:#eef0f6;--mut:#a3aed0;--ok:#5fd38a;--bad:#ff8a7a;--cy:#6fe3ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:Verdana,"Segoe UI",Tahoma,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button{font-family:inherit;touch-action:manipulation}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:1400px;margin:0 auto}
+#top{display:flex;align-items:center;gap:12px;padding:6px 10px;background:#000;border-bottom:2px solid #2a3360;font-size:14px;flex-wrap:wrap;min-height:42px}
+#top .ttl{font-weight:bold;color:var(--hi);letter-spacing:.06em;margin-right:auto}
+.meter{display:flex;align-items:center;gap:6px;color:var(--mut)}
+.meter .trk{width:90px;height:12px;border:2px solid #4a5590;background:#101530}
+.meter .fil{height:100%;background:var(--ok);width:0;transition:width .8s}
+.meter b{color:var(--txt);min-width:46px}
+.tbtn{background:#1c2450;color:var(--txt);border:2px solid var(--edge);padding:6px 12px;font-size:14px;font-weight:bold;cursor:pointer}
+.tbtn:active{background:#2c3878}
+#stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000}
+#screen{position:relative}
+#cv{image-rendering:pixelated;image-rendering:crisp-edges;display:block;width:100%;height:100%;cursor:pointer}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s}
+#fade.on{opacity:1}
+#fadeTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--cy);font-size:clamp(16px,2.4vw,26px);font-weight:bold;pointer-events:none;opacity:0;transition:opacity .4s;padding:20px;text-shadow:0 0 8px #0af}
+#fadeTxt.on{opacity:1}
+#label{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:rgba(0,0,0,.75);color:var(--hi);border:2px solid var(--hi);padding:3px 12px;font-weight:bold;font-size:clamp(13px,1.6vw,17px);pointer-events:none;white-space:nowrap;display:none}
+#scale{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.6);color:var(--cy);border:1px solid var(--cy);padding:2px 8px;font-size:12px;pointer-events:none;display:none}
+#dlg{position:absolute;left:2%;right:2%;bottom:2%;background:rgba(8,12,32,.95);border:3px solid var(--edge);box-shadow:0 0 0 3px #000;padding:10px 14px 12px;font-size:clamp(15px,1.85vw,20px);line-height:1.42;display:none;max-height:70%;overflow:auto}
+#dlg .who{font-weight:bold;margin-bottom:2px}
+#dlg .more{position:absolute;right:10px;bottom:4px;color:var(--hi);font-size:14px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+#dlg .opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.opt{text-align:left;background:#1c2450;color:var(--txt);border:2px solid var(--edge);padding:9px 12px;font-size:clamp(14px,1.7vw,18px);cursor:pointer;line-height:1.3}
+.opt:active,.opt:hover{background:#2c3878}
+.opt.bad{border-color:var(--bad);color:#ffd0c8}
+#bar{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#000;border-top:2px solid #2a3360;min-height:76px}
+#inv{display:flex;gap:8px;flex:1;overflow-x:auto}
+.slot{width:62px;height:62px;flex:0 0 62px;border:2px solid #3a4580;background:#0e1430;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.slot canvas{width:48px;height:48px;image-rendering:pixelated}
+.slot.sel{border-color:var(--hi);box-shadow:0 0 10px var(--hi)}
+#status{font-size:14px;color:var(--mut);max-width:38%;line-height:1.3}
+#status b{color:var(--hi)}
+.bigbtn{background:#2b1d00;color:var(--hi);border:2px solid var(--hi);font-weight:bold;font-size:15px;padding:10px 14px;cursor:pointer;white-space:nowrap}
+.bigbtn:active{background:#4a3300}
+#panel{position:fixed;inset:0;background:rgba(0,0,8,.82);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:14px;z-index:20}
+#panel.on{display:flex}
+.win{background:var(--panel);border:3px solid var(--edge);box-shadow:0 0 0 3px #000,8px 8px 0 #000;max-width:1000px;width:100%;margin:auto}
+.win h2{margin:0;background:#26306b;color:var(--hi);font-size:18px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;letter-spacing:.04em}
+.win h2 button{background:none;border:2px solid var(--hi);color:var(--hi);font-weight:bold;font-size:15px;padding:2px 10px;cursor:pointer}
+.wbody{padding:14px 16px;font-size:16px;line-height:1.45}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.box{background:#0d1230;border:2px solid #34407a;padding:10px 12px}
+.task{border-left:5px solid var(--hi);background:#1d1a08;padding:8px 12px;margin:0 0 10px}
+.fb{margin-top:10px;padding:8px 12px;border:2px solid transparent;display:none}
+.fb.ok{display:block;border-color:var(--ok);color:#c8ffd9;background:#0b2a17}
+.fb.bad{display:block;border-color:var(--bad);color:#ffd6cf;background:#2e100c}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+select,input[type=text]{font:inherit;font-size:16px;padding:6px 8px;background:#0a0f28;color:var(--txt);border:2px solid var(--edge)}
+.btn{background:#1c2450;color:var(--txt);border:2px solid var(--edge);padding:8px 14px;font-size:16px;font-weight:bold;cursor:pointer}
+.btn:active{background:#2c3878}
+.btn.on{background:var(--hi);color:#000;border-color:var(--hi)}
+.btn.go{border-color:var(--ok);color:var(--ok)}
+.btn:disabled{opacity:.4;cursor:default}
+.chip{display:inline-block;border:2px solid var(--edge);padding:6px 10px;margin:3px;cursor:pointer;background:#0a0f28;font-weight:bold}
+.chip.on{background:var(--cy);color:#000;border-color:var(--cy)}
+.card{background:#0a0f28;border:2px solid var(--edge);padding:9px 12px;margin:6px 0;cursor:pointer;line-height:1.35}
+.card.done{border-color:var(--ok);background:#0b2a17;cursor:default}
+.card.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.star{color:#ffd84a}
+svg text{font-family:Verdana,Arial,sans-serif}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5%;gap:10px;text-align:center}
+#title .tb{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#title p{margin:0;background:rgba(0,0,0,.7);padding:6px 12px;font-size:clamp(13px,1.6vw,16px);max-width:90%}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <span class="ttl">NOTFALL IN KUPPEL 3</span>
+    <span class="meter">O₂ Station <b id="o2">19,8 %</b></span>
+    <span class="meter">Fotosynthese Kuppel 3 <span class="trk"><span class="fil" id="rateBar"></span></span><b id="rateTxt">5 %</b></span>
+    <button class="tbtn" id="bSound">Ton: aus</button>
+    <button class="tbtn" id="bMenu">Menü</button>
+  </div>
+  <div id="stage">
+    <div id="screen">
+      <canvas id="cv" width="320" height="180"></canvas>
+      <div id="label"></div>
+      <div id="scale"></div>
+      <div id="fade"></div>
+      <div id="fadeTxt"></div>
+      <div id="dlg"></div>
+      <div id="title" style="display:none"></div>
+    </div>
+  </div>
+  <div id="bar">
+    <div id="status">Tippe auf Dinge im Bild, um sie zu untersuchen oder zu benutzen.</div>
+    <div id="inv"></div>
+    <button class="bigbtn" id="bLupe" title="Zeigt kurz alle Stellen, die man antippen kann">🔍 Stellen</button>
+    <button class="bigbtn" id="bHint">ORBI fragen</button>
+  </div>
+</div>
+<div id="panel"><div class="win"><h2><span id="pTitle"></span><button id="pClose">Schließen ✕</button></h2><div class="wbody" id="pBody"></div></div></div>
+
+<script>
+'use strict';
+/* =========================================================
+   Notfall in Kuppel 3 – ein Point-and-Click-Abenteuer zur Fotosynthese (gA)
+   Eigene Figuren, eigene Pixelgrafik (alles im Code gezeichnet).
+   ========================================================= */
+const $=id=>document.getElementById(id);
+const W=320,H=180;
+const cv=$('cv');let g=cv.getContext('2d');
+g.imageSmoothingEnabled=false;
+
+/* ---------- Spielstand ---------- */
+const SAVE_KEY='kuppel3_v1';
+let S=null;
+function fresh(){return{room:'labor',px:150,py:160,inv:[],f:{},hints:0,errors:0,t0:Date.now(),letters:''};}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.room)return s;}catch(e){}return null;}
+const F=k=>!!S.f[k];
+function setF(k){S.f[k]=1;updateTop();save();}
+function has(i){return S.inv.includes(i);}
+function give(i){if(!has(i))S.inv.push(i);renderInv();save();sfx('item');}
+function take(i){S.inv=S.inv.filter(x=>x!==i);if(sel===i)sel=null;renderInv();save();}
+function letter(L){if(!S.letters.includes(L))S.letters+=L;save();}
+
+/* ---------- Ton (WebAudio, Standard: aus) ---------- */
+let sound=false,ac=null;
+function sfx(kind){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const seq={click:[[660,.05]],item:[[523,.08],[784,.12]],ok:[[523,.08],[659,.08],[784,.08],[1047,.18]],bad:[[180,.18]],door:[[220,.07],[160,.1]],shrink:[[900,.08],[700,.08],[500,.08],[300,.2]],grow:[[300,.08],[500,.08],[700,.08],[900,.2]]}[kind]||[[440,.05]];
+  let t=ac.currentTime;seq.forEach(([f,d])=>{const o=ac.createOscillator(),v=ac.createGain();o.type='square';o.frequency.value=f;v.gain.value=.05;o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+d);t+=d;});}catch(e){}}
+$('bSound').onclick=()=>{sound=!sound;$('bSound').textContent='Ton: '+(sound?'an':'aus');sfx('click');};
+
+/* ---------- Zeichenhilfen ---------- */
+function R(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+function P(x,y,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),1,1);}
+function dith(x,y,w,h,c,step){g.fillStyle=c;step=step||2;for(let j=0;j<h;j++)for(let i=(j%2);i<w;i+=step)g.fillRect(x+i,y+j,1,1);}
+function ell(cx,cy,rx,ry,c){g.fillStyle=c;for(let y=-ry;y<=ry;y++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(y*y)/(ry*ry))));g.fillRect(Math.round(cx-w),Math.round(cy+y),w*2+1,1);}}
+function ring(cx,cy,r,c,th){th=th||1;g.fillStyle=c;for(let a=0;a<360;a+=1.5){const rad=a*Math.PI/180;for(let k=0;k<th;k++)g.fillRect(Math.round(cx+(r-k)*Math.cos(rad)),Math.round(cy+(r-k)*Math.sin(rad)),1,1);}}
+function line(x0,y0,x1,y1,c){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0;for(let i=0;i<=n;i++){P(x0+(x1-x0)*i/(n||1),y0+(y1-y0)*i/(n||1),c);}}
+function sprite(rows,pal,x,y,flip){for(let j=0;j<rows.length;j++){const r=rows[j];for(let i=0;i<r.length;i++){const ch=r[i];if(ch==='.'||ch===' ')continue;const c=pal[ch];if(!c)continue;P(flip?x+r.length-1-i:x+i,y+j,c);}}}
+// 3x5 Pixelschrift für kleine Anzeigen im Bild (nur Ziffern/Großbuchstaben)
+const FONT={"0": "75557", "1": "26227", "2": "71747", "3": "71317", "4": "55711", "5": "74717", "6": "74757", "7": "71122", "8": "75757", "9": "75717", "%": "51245", ".": "00002", ",": "00024", "-": "00700", "+": "02720", "<": "12421", ">": "42124", " ": "00000", "°": "25200", "*": "52725", "!": "22202", ":": "02020", "A": "25755", "B": "65656", "C": "34443", "D": "65556", "E": "74647", "F": "74644", "G": "34553", "H": "55755", "I": "72227", "K": "55655", "L": "44447", "M": "57755", "N": "65555", "O": "25552", "P": "65644", "R": "65655", "S": "34216", "T": "72222", "U": "55557", "V": "55552", "W": "55775", "X": "55255", "Y": "55222", "Z": "71247"};
+function ptxt(s,x,y,c){// Pixelschrift 3x5
+  let cx=x;for(const ch of s){const f=FONT[ch]||FONT[' '];for(let r=0;r<5;r++){const v=parseInt(f[r],16);for(let b=0;b<3;b++)if(v&(4>>b))P(cx+b,y+r,c);}cx+=4;}}
+
+const C={ink:'#121626',wall:'#3b4a63',wall2:'#33415a',wallL:'#55688a',floor:'#262a36',floor2:'#323848',metal:'#93a3b8',metalD:'#5c6b82',mars:'#c8562a',marsL:'#e88c4e',marsD:'#7a2e18',glass:'#8fd4e0',glassD:'#3d7f99',green:'#3fa34d',greenD:'#22692f',greenL:'#86dc6f',wilt:'#a59a3c',wiltD:'#6d6a28',red:'#e04040',yel:'#f2c230',wht:'#f4f4ec',scr:'#0b2626',scrG:'#38e07a',org:'#e8742a',blu:'#3a6fd8',pur:'#8a4ec0'};
+
+/* ---------- Spielfigur und Nanosonde ---------- */
+const PL_PAL={k:'#101018',h:'#3b2418',s:'#c68a5e',e:'#101018',o:'#e8742a',d:'#a8481a',w:'#f0f0f0',g:'#5ec8e0',b:'#30304a',m:'#7a3a2a'};
+const PL_TOP=[
+"....kkkkk....",
+"...khhhhhk...",
+"..khhhhhhhk..",
+"..khssssshk..",
+"..kssesesk...",
+"..ksssssssk..",
+"...kssmssk...",
+"....ksssk....",
+"..kkoowookk..",
+".kooooooooook",
+".kokooggookok",
+".kokoooooo.ok",
+".kskoooooo.ks",
+".kskddddddkks",
+"..kkooooook..",
+"...kooooook..",
+];
+const PL_LEG=[[
+"...kook.kook.",
+"...kook.kook.",
+"...kook.kook.",
+"...kbbk.kbbk.",
+"..kbbbk.kbbbk"],[
+"...kook..kok.",
+"..kook...kook",
+"..kook....kok",
+"..kbbk...kbbk",
+".kbbbk...kbbb"],[
+"....kook.kok.",
+"...kook.kook.",
+"..kook...kook",
+"..kbbk...kbbk",
+".kbbbk..kbbbk"]];
+function drawPlayer(x,y,dir,walkT){// x Mitte, y Fußpunkt
+  const fr=walkT>0?1+(Math.floor(walkT*8)%2):0;const top=y-21;
+  sprite(PL_TOP,PL_PAL,x-6,top,dir<0);sprite(PL_LEG[fr],PL_PAL,x-6,top+16,dir<0);}
+function drawProbe(x,y,t){// Nanosonde mit dir drin
+  const bob=Math.round(Math.sin(t*3)*1.5);y+=bob;
+  ell(x,y-6,8,6,'#bfe9f2');ell(x,y-6,7,5,'#8fd4e0');
+  R(x-2,y-9,4,4,'#c68a5e');R(x-2,y-10,4,1,'#3b2418');P(x-1,y-8,'#101018');P(x+1,y-8,'#101018');
+  R(x-10,y-1,20,4,'#93a3b8');R(x-10,y+3,20,1,'#5c6b82');R(x-12,y,2,2,'#e8742a');R(x+10,y,2,2,'#e8742a');
+  if(Math.floor(t*6)%2)P(x,y+5,'#6fe3ff');P(x-4,y+5,'#6fe3ff');P(x+4,y+5,'#6fe3ff');}
+
+/* ---------- Gemeinsame Figuren ---------- */
+function eyes(x,y,t,col,sleepy){const bl=(Math.floor(t*10)%37===0);
+  if(sleepy||bl){R(x,y+1,2,1,col||'#101018');R(x+4,y+1,2,1,col||'#101018');}
+  else{R(x,y,2,2,'#fff');R(x+4,y,2,2,'#fff');P(x+1,y+1,'#101018');P(x+5,y+1,'#101018');}}
+function mouth(x,y,happy){if(happy){P(x,y,'#101018');R(x+1,y+1,3,1,'#101018');P(x+4,y,'#101018');}else R(x+1,y,3,1,'#101018');}
+
+/* ---------- Pflanzen ---------- */
+function plant(x,base,h,health,t,kind){
+  const sway=Math.sin(t*1.3+x)*0.6*health;
+  const stem=health>0.5?C.greenD:C.wiltD;
+  for(let i=0;i<h;i++){const bend=(1-health)*Math.pow(i/h,2)*10;P(x+bend+sway*i/h,base-i,stem);P(x+1+bend+sway*i/h,base-i,stem);}
+  const tipx=x+(1-health)*10+sway;
+  for(let k=1;k<=4;k++){const yy=base-h*k/4.6;const off=(1-health)*Math.pow(k/4,2)*10;
+    const col=health>0.6?(k%2?C.green:C.greenL):(health>0.3?C.wilt:C.wiltD);
+    const droop=Math.round((1-health)*4);
+    for(const s of [-1,1]){const L=health>0.6?9:7;for(let j=1;j<L;j++){const yj=yy+Math.round(droop*j/5)-(health>0.6?Math.round(j/3):0);P(x+off+s*j+(s>0),yj,col);if(j>2&&j<L-1){P(x+off+s*j+(s>0),yj+1,col);P(x+off+s*j+(s>0),yj-1,col);}}}}
+  if(kind==='tomate'&&health>0.6){ell(tipx-3,base-h*0.55,2,2,'#e03a2a');ell(x+4,base-h*0.35,2,2,'#e03a2a');}
+}
+
+/* ---------- Szenen ---------- */
+const ROOMS={};
+let bgCache={};
+function bgKey(){return S.room+'|'+JSON.stringify(S.f);}
+
+/* ===== LABOR ===== */
+ROOMS.labor={name:'Labor',macro:true,minX:44,maxX:300,
+ bg(){
+  R(0,0,W,132,C.wall);for(let x=0;x<W;x+=40){R(x,0,1,132,C.wall2);R(x+1,0,1,132,C.wallL);}
+  R(0,0,W,6,C.metalD);R(0,6,W,1,C.metal);R(0,126,W,6,C.metalD);
+  // Fenster mit Sturm
+  R(118,16,84,56,C.metalD);R(121,19,78,50,C.marsD);dith(121,19,78,50,C.mars,2);R(121,52,78,17,C.marsD);dith(121,52,78,17,'#5a2414',2);
+  R(159,16,2,56,C.metalD);
+  // Boden
+  R(0,132,W,48,C.floor);for(let x=0;x<W;x+=20)R(x,132,1,48,C.floor2);R(0,150,W,1,C.floor2);R(0,168,W,1,C.floor2);
+  // Tür links (Technikraum)
+  door(8,72,'#c9a227');R(10,62,30,7,'#000');ptxt('TECHNIK',11,63,C.yel);
+  // Tür rechts (Gewächshaus)
+  door(280,72,'#3fa34d');R(276,62,40,7,'#000');ptxt('KUPPEL 3',279,63,C.scrG);
+  // Nanosonden-Kapsel
+  R(52,124,40,8,C.metalD);R(54,122,36,2,C.metal);R(56,58,32,64,C.glassD);dith(56,58,32,64,C.glass,3);R(58,60,3,60,'#d8f6ff');R(52,54,40,5,C.metalD);
+  R(60,128,24,2,'#2a6');ptxt('NANO',64,127,'#000');
+  // ORBI-Terminal
+  R(98,74,28,26,C.metalD);R(100,76,24,20,C.scr);R(110,100,4,26,C.metalD);
+  // Poster
+  R(214,22,38,44,'#d8c9a8');R(216,24,34,14,C.mars);ell(233,31,5,5,C.marsL);ptxt('MARS',225,42,'#5a2414');
+  R(217,49,26,1,'#7a6a50');R(217,53,30,1,'#7a6a50');R(217,57,22,1,'#7a6a50');R(217,61,28,1,'#7a6a50');
+  // Labortisch
+  R(190,104,76,5,'#c8ccd6');R(190,109,76,2,C.metalD);R(194,111,3,21,C.metalD);R(259,111,3,21,C.metalD);
+  // Chromatografie-Kammer
+  R(204,82,16,22,C.glassD);dith(204,82,16,22,C.glass,2);R(203,80,18,3,C.metal);R(210,84,4,18,'#f4f4ec');
+  R(210,86,4,2,'#e8901e');R(210,91,4,2,'#2f8f6a');R(210,94,4,2,'#8aa83a');R(210,98,4,2,'#e8d23a');R(205,100,14,3,'#cfe');
+  // Mikroskop
+  R(236,98,16,6,C.ink);R(242,84,4,14,C.ink);R(239,82,10,4,C.ink);R(246,90,6,3,C.ink);
+ },
+ dyn(t){
+  // Sturmpartikel im Fenster
+  for(let i=0;i<40;i++){const x=121+((i*37+t*60*(1+(i%3)))%78),y=19+((i*13+Math.sin(t+i)*4)%50+50)%50;P(x,y,i%2?C.marsL:'#f0b080');}
+  // ORBI-Gesicht
+  const sad=!F('end');R(100,76,24,20,C.scr);eyes(105,81,t,null,false);
+  if(sad){R(108,90,8,1,C.scrG);}else mouth(110,89,true);
+  for(let i=0;i<24;i+=4)P(100+i,95,Math.floor(t*4+i)%3?C.scrG:'#0f4');
+  // Lampe an der Gewächshaustür
+  ell(296,69,2,2,F('p1')?(Math.floor(t*2)%2?C.scrG:'#1a6'):C.red);
+  // Kapsel leuchtet, wenn bereit
+  if(has('blatt')&&has('wasser')){const a=Math.floor(t*4)%2;if(a)ring(72,90,14,'#6fe3ff');}
+  // Sonde in der Kapsel
+  drawProbe(72,96,t);
+ },
+ hs:[
+  {id:'tuer_t',name:'Tür zum Technikraum',r:[8,62,32,70],wx:30,act:()=>go('technik',286)},
+  {id:'tuer_g',name:'Tür zu Kuppel 3 (Gewächshaus)',r:[276,62,40,70],wx:290,act:async()=>{
+    if(!F('p1')){sfx('bad');await say([['ORBI','Zutritt gesperrt. Das Notfallprotokoll verlangt zuerst eine Pigmentanalyse: Sind die Blätter selbst geschädigt? Die Probe läuft auf dem Labortisch.']]);return;}
+    go('gewaechs',32);}},
+  {id:'tisch',name:'Labortisch mit Chromatogramm',r:[188,78,80,54],wx:226,act:async()=>{
+    if(F('p1')){await say([['Du','Beide Chromatogramme zeigen dieselben vier Banden. Die Farbstoffe in den Blättern sind in Ordnung.']]);return;}
+    puzzleChromatogramm();}},
+  {id:'kapsel',name:'Nanosonde',r:[50,52,44,80],wx:100,act:async()=>{
+    if(!F('p3')){await say([['ORBI','Die Nanosonde. Sie verkleinert eine Person samt Kapsel auf Zellgröße. Nur für Notfälle, und nur, wenn klar ist, dass der Fehler im Blatt liegt.']]);return;}
+    if(!has('blatt')||!has('wasser')){await say([['ORBI','Die Sonde braucht eine Blattprobe als Ziel. Und wenn die Pflanzen Wasser brauchen, nimm am besten etwas mit.'],['ORBI','Gegenstand unten antippen, dann die Sonde antippen.']]);return;}
+    await say([['ORBI','Blattprobe und Wasser sind an Bord? Dann benutze die Blattprobe mit der Sonde.']]);},
+   use:async(it)=>{
+    if(it==='blatt'){if(!has('wasser')){await say([['ORBI','Die Blattprobe passt. Aber denk an die schlaffen Blätter: Nimm Wasser mit, sonst kommst du unten nicht weit.']]);return true;}
+      take('blatt');await shrinkTo('blatt');return true;}
+    if(it==='wasser'){await say([['Du','Das Wasser kommt mit. Jetzt brauche ich noch ein Ziel für die Sonde: eine Blattprobe.']]);return true;}
+    return false;}},
+  {id:'orbi',name:'ORBI (Bordcomputer)',r:[98,74,28,26],wx:112,act:()=>hint()},
+  {id:'poster',name:'Poster: Mars',r:[214,22,38,44],wx:232,act:()=>say([['Du','Mars: nur etwa 43 % der Sonnenstrahlung der Erde. Atmosphäre zu 95 % aus CO₂, sehr dünn. Mittlere Temperatur etwa −60 °C.'],['Du','Ohne Kuppel, Heizung und Lampen wächst hier nichts.']])},
+  {id:'fenster',name:'Fenster',r:[118,16,84,56],wx:160,act:()=>say([['Du','Draußen tobt der Staubsturm. Kaum Sonne, die Solarpaneele liefern nur noch einen Bruchteil des Stroms.']])},
+ ]};
+function door(x,y,c){R(x,y,32,60,C.metalD);R(x+2,y+2,28,58,'#4a5670');R(x+15,y+2,2,58,C.ink);for(let i=0;i<28;i+=6){R(x+2+i,y+2,3,3,c);}R(x+24,y+30,3,6,C.metal);}
+
+/* ===== GEWÄCHSHAUS ===== */
+ROOMS.gewaechs={name:'Kuppel 3 · Gewächshaus',macro:true,minX:26,maxX:252,
+ bg(){
+  R(0,0,W,132,'#3a2018');
+  for(let i=0;i<9;i++){const x=i*40-8;R(x,0,2,132,C.metalD);}
+  for(let y=0;y<132;y+=26)R(0,y,W,1,C.metalD);
+  dith(0,0,W,132,'#6a3020',3);
+  R(0,126,W,6,C.metalD);
+  R(0,132,W,48,'#2b2a24');for(let x=0;x<W;x+=16)R(x,132,1,48,'#353428');
+  // Hochbeete
+  for(const bx of [56,156]){R(bx,118,92,14,'#6b4a2a');R(bx,116,92,3,'#8a6238');dith(bx+2,119,88,12,'#4a3018',2);}
+  // LED-Panel
+  R(84,6,150,10,C.metalD);R(86,8,146,6,'#222');
+  // Ventil und Rohr
+  R(270,20,6,106,C.metalD);R(260,70,26,10,C.metalD);R(271,74,4,4,'#222');
+  // Sensor
+  R(36,74,22,24,C.metalD);R(38,76,18,14,C.scr);
+  // Tür
+  door(0,72,'#3fa34d');R(0,62,30,7,'#000');ptxt('LABOR',3,63,C.scrG);
+ },
+ dyn(t){
+  for(let i=0;i<50;i++){const x=(i*41+t*70*(1+(i%4)))%W,y=(i*17+Math.sin(t*2+i)*6+132)%118;P(x,y,i%3?'#c8562a':'#e88c4e');}
+  // LED-Licht
+  const led=F('p2')?['#ff3a6a','#4a6aff']:['#3aff6a'];
+  for(let i=0;i<24;i++){const c=led[i%led.length];R(88+i*6,10,3,3,c);}
+  g.globalAlpha=F('p2')?0.10:0.07;g.fillStyle=F('p2')?'#d050ff':'#40ff80';
+  g.beginPath();g.moveTo(86,16);g.lineTo(232,16);g.lineTo(252,118);g.lineTo(60,118);g.fill();g.globalAlpha=1;
+  // Pflanzen
+  const hp=F('end')?1:(F('p3')?0.35:0.15);
+  for(let i=0;i<5;i++){plant(66+i*17,117,34+(i%3)*6,hp,t,'tomate');plant(166+i*17,117,22+(i%2)*5,hp,t,'salat');}
+  // Ventilrad
+  if(F('ventil')){ring(273,76,6,C.red,2);line(267,76,279,76,C.red);line(273,70,273,82,C.red);
+    if(!F('end')||true){for(let i=0;i<3;i++){P(282+i*4,84+((t*30+i*7)%30),'#6fc8ff');}}}
+  // Sensorwerte
+  R(38,76,18,14,C.scr);const r=Math.round(rateNow());ptxt((r<10?' ':'')+r+'%',40,78,r>60?C.scrG:C.yel);
+  ptxt('CO2',40,84,Math.floor(t*2)%2&&F('p3')&&!F('p4')?C.red:C.scrG);
+ },
+ hs:[
+  {id:'tuer_l',name:'Tür zum Labor',r:[0,62,30,70],wx:28,act:()=>go('labor',270)},
+  {id:'led',name:'LED-Steuerung',r:[84,4,150,14],wx:160,act:async()=>{
+    if(F('p2')){await say([['Du','Rot und Blau, wie es das Wirkungsspektrum verlangt. Das läuft.']]);return;}
+    puzzleLED();}},
+  {id:'pflanzen',name:'Tomaten und Salat',r:[56,84,192,48],wx:150,act:async()=>{
+    if(F('end')){await say([['Du','Grün, straff, und die ersten Tomaten werden rot. Geschafft.']]);return;}
+    if(!F('p3')){await say([['Du','Die Blätter hängen schlaff herunter und sind gelblich. Erst einmal Licht und Klima prüfen.']]);return;}
+    if(!has('blatt')&&!F('geschrumpft')){give('blatt');await say([['Du','Ich nehme ein kleines Stück Tomatenblatt als Probe mit. Darin muss der Fehler stecken.']]);return;}
+    await say([['Du','Licht und Wärme sind jetzt da. Trotzdem nehmen die Blätter kaum CO₂ auf.']]);}},
+  {id:'ventil',name:'Bewässerungsventil',r:[258,60,30,70],wx:252,act:async()=>{
+    if(F('ventil')){await say([['Du','Das Wasser fließt wieder zu den Beeten.']]);return;}
+    await say([['Du','Das Ventil der Bewässerung ist zugedreht, und das Handrad fehlt. Das Notprogramm hat das Wasser abgestellt.']]);},
+   use:async(it)=>{if(it!=='ventilrad')return false;take('ventilrad');setF('ventil');give('wasser');
+    await say([['Du','Handrad drauf, aufgedreht. Das Wasser läuft wieder zu den Beeten.'],['Du','Einen Kanister fülle ich gleich ab. Den kann ich noch brauchen.']]);return true;}},
+  {id:'sensor',name:'Gaswechsel-Sensor',r:[36,74,22,24],wx:48,act:async()=>{
+    if(!F('p2'))await say([['ORBI','Sensor: Fotosyntheserate 5 % des Sollwerts. Lichtprogramm: Notbetrieb, nur grüne LEDs.']]);
+    else if(!F('p3'))await say([['ORBI','Sensor: Fotosyntheserate 25 % des Sollwerts. Licht ist eingestellt. Bitte Klima im Technikraum prüfen.']]);
+    else if(!F('p4'))await say([['ORBI','Sensor: CO₂ in der Kuppelluft 1500 ppm, aber die Blätter nehmen kaum CO₂ auf. Irgendetwas lässt das Gas nicht ins Blatt.']]);
+    else await say([['ORBI','Sensor: Fotosyntheserate '+Math.round(rateNow())+' % des Sollwerts.']]);}},
+ ]};
+
+/* ===== TECHNIKRAUM ===== */
+ROOMS.technik={name:'Technikraum',macro:true,minX:20,maxX:286,
+ bg(){
+  R(0,0,W,132,'#2c2f38');for(let y=10;y<120;y+=14)R(0,y,W,1,'#25282f');
+  // Rohre
+  R(0,20,W,5,'#6b5a3a');R(0,28,W,3,'#4a6a8a');for(let x=10;x<W;x+=40)R(x,18,4,9,'#8a7a5a');
+  R(0,126,W,6,C.metalD);R(0,132,W,48,'#1f2128');for(let x=0;x<W;x+=24)R(x,132,1,48,'#2a2d36');
+  // Monitor
+  R(104,36,94,62,C.metalD);R(108,40,86,52,C.scr);R(146,98,10,28,C.metalD);
+  // Heizung
+  R(206,98,48,28,'#7a7f8c');for(let i=0;i<8;i++)R(208+i*6,100,3,24,'#5f6470');
+  // Werkzeugschrank
+  R(24,60,40,72,'#4a5a3a');R(26,62,36,68,'#5a6a46');R(43,62,2,68,'#3a4a2a');R(38,92,3,6,C.metal);R(47,92,3,6,C.metal);
+  // Verteiler
+  R(262,44,28,40,'#3a3a44');
+  door(288,72,'#c9a227');R(282,62,38,7,'#000');ptxt('LABOR',288,63,C.yel);
+ },
+ dyn(t){
+  R(108,40,86,52,C.scr);
+  if(!F('p2')){ptxt('LICHT: NOTBETRIEB',112,46,C.red);ptxt('ERST LED',112,56,C.yel);ptxt('EINSTELLEN',112,62,C.yel);}
+  else{const T=F('p3')?22:8,co=F('p3')?1500:400;
+    ptxt('LICHT  60%',112,46,C.scrG);ptxt('CO2  '+co,112,54,F('p3')?C.scrG:C.yel);ptxt('TEMP  '+T+' C',112,62,F('p3')?C.scrG:C.red);
+    const r=Math.round(rateNow());ptxt('MESS '+r+'%',112,74,C.scrG);R(112,82,Math.round(76*r/100),4,C.scrG);}
+  // Heizung glüht
+  if(F('p3')){g.globalAlpha=.25+.1*Math.sin(t*3);R(206,96,48,30,'#ff6a2a');g.globalAlpha=1;}
+  for(let i=0;i<5;i++)P(266+i*5,48,Math.floor(t*3+i)%2?C.scrG:C.red);
+  for(let i=0;i<5;i++)P(266+i*5,52,Math.floor(t*5+i*2)%3?C.yel:'#333');
+ },
+ hs:[
+  {id:'tuer_l2',name:'Tür zum Labor',r:[282,62,38,70],wx:286,act:()=>go('labor',48)},
+  {id:'monitor',name:'Klimamonitor',r:[104,36,94,62],wx:152,act:async()=>{
+    if(!F('p2')){await say([['ORBI','Der Monitor zeigt: Licht im Notbetrieb. Solange nur grünes Notlicht brennt, ist jede andere Messung sinnlos. Stell zuerst die LEDs im Gewächshaus ein.']]);return;}
+    if(F('p3')){await say([['Du','Heizung 22 °C, CO₂ 1500 ppm. Laut Modell müsste die Rate jetzt hoch sein.']]);return;}
+    puzzleKlima();}},
+  {id:'heizung',name:'Heizung',r:[206,96,48,30],wx:228,act:()=>say([['Du',F('p3')?'Die Heizung läuft. 22 °C im Gewächshaus.':'Die Heizung steht im Sparmodus. Im Gewächshaus sind es nur 8 °C.']])},
+  {id:'schrank',name:'Werkzeugschrank',r:[24,60,40,72],wx:46,act:async()=>{
+    if(!has('ventilrad')&&!F('ventil')){give('ventilrad');await say([['Du','Ein rotes Handrad mit dem Etikett „Bewässerung K3“. Das nehme ich mit.']]);return;}
+    await say([['Du','Schraubenschlüssel, Klebeband, Ersatzsicherungen. Nichts, was ich gerade brauche.']]);}},
+  {id:'verteiler',name:'Stromverteiler',r:[262,44,28,40],wx:270,act:()=>say([['ORBI','Der Sturm hat die Solarleistung stark gesenkt. Ich kann nur wenige Verbraucher zuschalten. Also gut überlegen, welche.']])},
+ ]};
+
+/* ===== BLATT (Mikroebene 1) ===== */
+ROOMS.blatt={name:'Im Blatt · Querschnitt',micro:true,scale:'Blattquerschnitt · etwa 0,2 mm dick',
+ bg(){
+  R(0,0,W,H,'#d8f0e8');
+  // obere Epidermis
+  R(0,4,W,2,'#e8f0a0');for(let x=0;x<W;x+=22){R(x,6,21,14,'#e9f5df');R(x+21,6,1,14,'#9bb88a');}R(0,20,W,1,'#9bb88a');
+  // Palisadengewebe
+  for(let x=2;x<W;x+=16){R(x,22,14,48,'#a8dc8c');R(x,22,14,1,'#5e9a48');R(x,69,14,1,'#5e9a48');R(x,22,1,48,'#5e9a48');R(x+13,22,1,48,'#5e9a48');
+    for(let k=0;k<7;k++){ell(x+4+(k%2)*5,26+k*6.3,2,2,'#2f8a3a');}}
+  // Schwammgewebe
+  R(0,72,W,44,'#eef8f0');
+  const sp=[[14,82,12,8],[44,92,14,9],[76,80,11,7],[104,98,13,8],[136,84,12,8],[200,86,14,9],[232,100,12,8],[290,84,13,8],[30,106,10,6],[170,104,12,7],[300,104,12,7],[118,76,9,5]];
+  sp.forEach(([x,y,rx,ry])=>{ell(x,y,rx,ry,'#5e9a48');ell(x,y,rx-1,ry-1,'#b9e4a0');ell(x-3,y-1,2,2,'#2f8a3a');ell(x+4,y+2,2,2,'#2f8a3a');});
+  // Leitbündel
+  ell(260,92,20,16,'#7a9a6a');ell(260,92,18,14,'#c9dcb2');for(let i=0;i<5;i++)ell(252+(i%3)*7,86+Math.floor(i/3)*9,3,3,'#4a6a9a');
+  // untere Epidermis mit Lücke für Spaltöffnung
+  for(let x=0;x<W;x+=22){if(x>=132&&x<=154)continue;R(x,118,21,12,'#e9f5df');R(x+21,118,1,12,'#9bb88a');}R(132,118,44,12,'#cfe6c4');R(0,130,W,1,'#9bb88a');
+  R(0,131,W,49,'#f4f8fb');
+ },
+ dyn(t){
+  // Außenluft mit CO₂
+  for(let i=0;i<10;i++){let x=(i*37+t*8)%300+10,y=146+((i*11)%26);
+    if(F('p4')){const k=((t*0.4+i/10)%1);x=150+(i%2?-1:1)*(1-k)*60+ (i*7)%10;y=170-k*60;if(y<112)continue;}
+    co2(x,y);}
+  // Schließzellen (Pip & Pop)
+  const open=F('p4')?1:0;const sw=open?0:Math.sin(t*1.5)*0.5;
+  const dx=open?11:8;R(150,114,10,20,open?'#f4f8fb':'#5e7a4a');if(!open)R(154,114,2,20,'#3a4a2a');
+  guard(155-dx,124,t,open,-1);guard(155+dx,124,t,open,1);
+  if(open){for(let i=0;i<3;i++){const k=(t*0.7+i/3)%1;P(155+(i-1)*2,128-k*12,'#9fd4ff');}}
+  // Sonde
+ },
+ hs:[
+  {id:'schliess',name:'Schließzellen Pip und Pop',r:[136,110,40,28],wx:155,wy:150,act:()=>talkGuards(),use:async(it)=>{if(it!=='wasser')return false;await waterGuards();return true;}},
+  {id:'palis',name:'Palisadenzelle',r:[2,22,62,48],wx:40,wy:78,act:async()=>{
+    if(!F('p4')){await say([['ORBI','In der Palisadenzelle stehen die Chloroplasten still. Ohne CO₂ gibt es dort nichts zu tun. Erst muss Gas ins Blatt kommen.']]);return;}
+    await zoomTo('thylakoid','Hinein in einen Chloroplasten …\nweiter in die Membran eines Thylakoids');}},
+  {id:'epi',name:'Obere Epidermis',r:[0,4,W,17],wx:100,wy:78,act:()=>say([['Du','Die obere Epidermis: farblose Zellen, außen eine wachsartige Schicht (Cuticula). Sie lässt Licht durch und schützt vor Wasserverlust.']])},
+  {id:'schwamm',name:'Schwammgewebe',r:[0,74,230,42],wx:100,wy:96,act:()=>say([['Du','Das Schwammgewebe hat große Zwischenräume voller Luft. Durch sie verteilt sich das CO₂ im Blatt bis zu den Zellen.']])},
+  {id:'leit',name:'Leitbündel',r:[238,74,46,36],wx:240,wy:100,act:()=>say([['Du','Ein Leitbündel. Über die Wasserleitungen kommt hier Wasser aus den Wurzeln an. Nach drei Tagen ohne Bewässerung war es fast trocken.']])},
+ ]};
+function co2(x,y){ell(x,y,2,2,'#8a96a0');ell(x-3,y,1,1,'#d04040');ell(x+3,y,1,1,'#d04040');}
+function guard(x,y,t,open,side){// bohnenförmige Schließzelle mit Gesicht
+  const col=open?'#7ed36b':'#b9c27a';const rx=open?8:6,ry=open?10:9;
+  ell(x,y,rx,ry,'#4a6a3a');ell(x,y,rx-1,ry-1,col);
+  ell(x+side*1,y-2,1,1,'#2f8a3a');ell(x-side*1,y+3,1,1,'#2f8a3a');
+  eyes(x-3,y-3,t+side,null,!open);mouth(x-2,y+2,open);}
+
+/* ===== THYLAKOID (Mikroebene 2) ===== */
+ROOMS.thylakoid={name:'Thylakoidmembran',micro:true,scale:'Thylakoidmembran · etwa 0,000 007 mm dick',
+ bg(){
+  R(0,0,W,72,'#bfe8a8');dith(0,0,W,72,'#a8dc8c',3);
+  R(0,98,W,82,'#2f6f6a');dith(0,98,W,82,'#3a8078',3);
+  // Lipid-Doppelschicht
+  R(0,72,W,26,'#e8d9a8');
+  for(let x=0;x<W;x+=4){ell(x+2,74,1,1,'#d07a3a');ell(x+2,96,1,1,'#d07a3a');R(x+2,76,1,8,'#b8a878');R(x+2,86,1,8,'#b8a878');}
+  // Beschriftungsflächen
+  R(2,2,48,9,'rgba(0,0,0,.25)');ptxt('STROMA',6,4,'#fff');
+  R(2,168,48,9,'rgba(0,0,0,.25)');ptxt('LUMEN',6,170,'#fff');
+  // Ausgang Stroma
+  R(296,14,22,40,'#7ac868');ptxt('ZUM',299,24,'#0a3a10');ptxt('STR.',299,30,'#0a3a10');for(let i=0;i<5;i++)R(310-i,40-i,1,i*2+1,'#0a3a10');R(300,40,6,1,'#0a3a10');
+  // Bonus-Tür
+  R(294,134,24,34,'#3a1a5a');R(296,136,20,30,'#5a2a8a');
+ },
+ dyn(t){
+  // Lumi (Fotosystem)
+  const lit=F('lumi');
+  for(let a=0;a<12;a++){const r=a*Math.PI/6+t*0.4;line(70,84,70+Math.cos(r)*20,84+Math.sin(r)*16,lit?'#7ed36b':'#5a8a4a');ell(70+Math.cos(r)*20,84+Math.sin(r)*16,1,1,lit?'#f2e04a':'#8a8a4a');}
+  ell(70,84,12,13,'#2f8a3a');ell(70,84,10,11,lit?'#5ec86a':'#4a9a52');eyes(66,80,t,null,!lit);mouth(67,88,lit);
+  if(F('p2')){for(let i=0;i<4;i++){const k=(t*0.8+i/4)%1;P(40+i*12+k*10,10+k*60,'#ff4a8a');P(56+i*10+k*8,6+k*62,'#6a8aff');}}
+  // Elektronen-Staffel (drei kleine Proteine)
+  for(let i=0;i<3;i++){const x=120+i*22;ell(x,85,7,9,'#3a5ab0');ell(x,85,6,8,'#5a7ad0');eyes(x-3,81,t+i,null,!F('p5'));}
+  if(F('p5')){for(let i=0;i<5;i++){const k=(t*0.6+i/5)%1;const x=82+k*100;ell(x,72+Math.sin(k*9)*2,1,1,'#ffe84a');}
+    // H⁺ ins Lumen
+    for(let i=0;i<14;i++){const x=(i*23+Math.sin(t+i)*4)%240+20,y=110+((i*17)%50);ptxt('+',x,y,'#ffd84a');P(x-2,y+1,'#ffd84a');}}
+  // Aquin (Wassermolekül) im Lumen
+  const ax=70,ay=132;
+  if(!F('aquin')){ell(ax,ay,9,9,'#2a6ad0');ell(ax,ay,8,8,'#4a8af0');ell(ax-9,ay-8,4,4,'#e8e8f0');ell(ax+9,ay-8,4,4,'#e8e8f0');
+    R(ax-5,ay-3,10,1,'#fff');eyes(ax-3,ay-2,t);R(ax-3,ay+3,6,1,'#dde');R(ax-1,ay+5,2,1,'#101018');}
+  else{const k=(t*0.5)%1;ell(ax,ay,7,7,'#4a8af0');ell(ax+7,ay,7,7,'#4a8af0');eyes(ax-1,ay-3,t);mouth(ax,ay+2,true);
+    for(let i=0;i<3;i++){const q=(k+i/3)%1;ell(ax+14+q*20,ay-30*q,1,1,'#e8f0ff');}}
+  // Turbo (ATP-Synthase): Stiel in der Membran, Kopf im Stroma
+  const tx=240;R(tx-6,70,12,30,'#b04030');R(tx-2,50,4,22,'#d0d0d8');
+  const spin=F('p6')?t*6:0;ell(tx,40,16,13,'#c84a3a');ell(tx,40,14,11,'#e06a4a');
+  for(let i=0;i<6;i++){const r=spin+i*Math.PI/3;P(tx+Math.cos(r)*12,40+Math.sin(r)*9,'#ffd0b0');P(tx+Math.cos(r)*10,40+Math.sin(r)*8,'#ffd0b0');}
+  eyes(tx-3,36,t,null,!F('p6'));mouth(tx-2,44,F('p6'));
+  if(F('p6')){for(let i=0;i<3;i++){const q=(t*0.7+i/3)%1;ptxt('ATP',tx+16+q*30,30-q*20,'#ffd84a');}}
+  // Bonus-Stern
+  const s=Math.floor(t*3)%2;ptxt('*',304,148,s?'#ffd84a':'#fff');R(303,150,5,1,s?'#ffd84a':'#fff');R(305,148,1,5,s?'#ffd84a':'#fff');
+  if(F('bonus')){ptxt('OK',301,158,'#7ed36b');}
+ },
+ hs:[
+  {id:'lumi',name:'Lumi (Fotosystem)',r:[46,64,48,40],wx:70,wy:60,act:()=>talkLumi()},
+  {id:'aquin',name:'Aquin (Wassermolekül)',r:[56,118,32,26],wx:100,wy:150,act:()=>talkAquin()},
+  {id:'staffel',name:'Elektronen-Staffel',r:[110,74,64,22],wx:140,wy:60,act:()=>talkStaffel()},
+  {id:'turbo',name:'Turbo (ATP-Synthase)',r:[222,26,36,74],wx:210,wy:40,act:()=>talkTurbo()},
+  {id:'stroma',name:'Weiter ins Stroma',r:[294,12,26,44],wx:290,wy:40,act:async()=>{
+    if(!has('paket')){await say([['ORBI','Im Stroma wartet der Calvin-Zyklus. Ohne Energie aus der Lichtreaktion kann er nichts bauen. Bring erst ATP und NADPH zum Laufen.']]);return;}
+    go('stroma',30,120);}},
+  {id:'bonus',name:'★ Bonusraum: Energietreppe (erhöhtes Niveau)',r:[292,132,28,38],wx:280,wy:150,act:()=>go('bonus',30,150)},
+  {id:'zurueck',name:'Zurück ins Blatt',r:[0,140,40,26],wx:30,wy:150,act:()=>go('blatt',60,150)},
+ ]};
+
+/* ===== STROMA (Mikroebene 3) ===== */
+ROOMS.stroma={name:'Stroma des Chloroplasten',micro:true,scale:'Stroma · Chloroplast etwa 0,005 mm lang',
+ bg(){
+  R(0,0,W,H,'#c8eeb0');dith(0,0,W,H,'#b4e29a',3);
+  // Karussell
+  ell(170,92,56,46,'#5a7a3a');ell(170,92,52,42,'#dff5c8');ell(170,92,30,24,'#5a7a3a');ell(170,92,28,22,'#c8eeb0');
+  // Stationsschilder
+  R(120,40,36,10,'#2a4a1a');ptxt('STAT.1',122,43,'#fff');
+  R(206,110,36,10,'#2a4a1a');ptxt('STAT.2',208,113,'#fff');
+  R(124,132,36,10,'#2a4a1a');ptxt('STAT.3',126,135,'#fff');
+  // Zuckerlager
+  R(262,136,48,36,'#e8e0c0');R(264,138,44,32,'#f8f4e0');ptxt('ZUCKER',267,140,'#7a5a2a');
+  // Rückweg
+  R(2,6,40,10,'#2a4a1a');ptxt('<THYL.',4,9,'#fff');
+ },
+ dyn(t){
+  const run=F('p7');const sp=run?t*0.8:0;
+  for(let i=0;i<10;i++){const a=sp+i*Math.PI*2/10;const x=170+Math.cos(a)*40,y=92+Math.sin(a)*33;ell(x,y,2,2,run?'#3a8a3a':'#8a9a7a');}
+  // CO₂ kommt von oben links (durch die Spaltöffnungen)
+  if(F('p4'))for(let i=0;i<4;i++){const k=(t*0.3+i/4)%1;co2(40+k*80,20+k*40);}
+  // Ruby (Rubisco)
+  const rx=82,ry=86;ell(rx,ry,18,18,'#6a2a8a');ell(rx,ry,16,16,run?'#b05ad0':'#9a5ab0');R(rx-12,ry-20,24,5,C.yel);R(rx-14,ry-16,28,2,'#c9a227');
+  eyes(rx-5,ry-6,t,null,!run);mouth(rx-3,ry+4,run);
+  if(!run){const z=(t*0.5)%1;ptxt('Z',rx+14+z*8,ry-18-z*10,'#4a2a6a');}
+  if(run){for(let i=0;i<3;i++){const k=(t*0.4+i/3)%1;ell(220+k*60,130+k*20,2,2,'#f8f0c0');ell(220+k*60,130+k*20,1,1,'#e0b060');}}
+  if(has('paket')||run){ptxt('ATP',230,60,'#c84a3a');ptxt('NADPH',250,70,'#2a5ab0');}
+ },
+ hs:[
+  {id:'ruby',name:'Ruby (Rubisco)',r:[62,64,40,44],wx:80,wy:130,act:()=>talkRuby()},
+  {id:'karussell',name:'Calvin-Karussell',r:[114,46,112,92],wx:170,wy:160,act:async()=>{
+    if(F('p7')){await say([['Ruby','Läuft! CO₂ rein, Zucker raus, RuBP zurück. Rund um die Uhr, solange Licht für ATP und NADPH sorgt.']]);return;}
+    if(!F('ruby')){await say([['Du','Ein riesiges Karussell mit drei Stationen. Ich frage erst mal die Figur, die daneben schläft.']]);return;}
+    puzzleCalvin();}},
+  {id:'lager',name:'Zuckerlager',r:[262,136,48,36],wx:250,wy:150,act:()=>say([['Du',F('p7')?'Hier landet der Zucker. Die Zelle baut daraus Glucose, Stärke und vieles mehr.':'Das Lager ist leer. Nichts wird gebaut.']])},
+  {id:'zurueck2',name:'Zurück zur Thylakoidmembran',r:[0,4,44,14],wx:30,wy:40,act:()=>go('thylakoid',270,40)},
+ ]};
+
+/* ===== ★ BONUS ===== */
+ROOMS.bonus={name:'★ Energietreppe (erhöhtes Niveau)',micro:true,scale:'★ erhöhtes Niveau · freiwillig',
+ bg(){
+  R(0,0,W,H,'#1a0f2e');dith(0,0,W,H,'#24163e',3);
+  for(let i=0;i<12;i++)P((i*53)%W,(i*29)%120,'#fff');
+  // Treppe: zwei Lifte
+  R(40,150,240,4,'#5a4a7a');
+  R(60,70,24,80,'#3a2a5a');R(62,72,20,76,'#4a3a7a');ptxt('FS II',63,62,'#ffd84a');
+  R(160,40,24,80,'#3a2a5a');R(162,42,20,76,'#4a3a7a');ptxt('FS I',164,32,'#ffd84a');
+  line(84,72,160,118,'#8a7aaa');
+  R(214,36,70,40,'#0b2626');ptxt('NADPH',230,52,'#38e07a');
+  R(2,6,40,10,'#000');ptxt('<THYL.',4,9,'#fff');
+ },
+ dyn(t){
+  const k=(t*0.4)%1;let x,y;
+  if(k<0.25){x=72;y=148-k*4*76;}else if(k<0.5){const q=(k-0.25)*4;x=84+q*76;y=72+q*46;}else if(k<0.75){const q=(k-0.5)*4;x=172;y=118-q*76;}else{const q=(k-0.75)*4;x=184+q*40;y=42+q*12;}
+  ell(x,y,2,2,'#ffe84a');
+ },
+ hs:[
+  {id:'tafel',name:'★ Tafel: zwei Fotosysteme',r:[40,30,250,124],wx:160,wy:165,act:()=>puzzleBonus()},
+  {id:'zurueck3',name:'Zurück zur Thylakoidmembran',r:[0,4,44,14],wx:30,wy:40,act:()=>go('thylakoid',280,140)},
+ ]};
+
+/* ---------- Ablauf: Fortschritt ---------- */
+function rateNow(){if(F('end'))return 100;if(F('p7'))return 92;if(F('p6'))return 70;if(F('p4'))return 55;if(F('p2'))return 25;return 5;}
+function updateTop(){const r=rateNow();$('rateBar').style.width=r+'%';$('rateTxt').textContent=r+' %';
+  $('o2').textContent=F('end')?'20,9 % ↑':(F('p7')?'20,1 % ↑':'19,8 % ↓');}
+
+/* ---------- Bildschirm, Eingabe ---------- */
+let player={x:150,y:160,tx:150,ty:160,dir:1,walkT:0},pending=null,busy=false,sel=null,showHS=0,started=false;
+function fit(){const st=$('stage'),w=st.clientWidth,h=st.clientHeight;const s=Math.max(1,Math.min(w/W,h/H));
+  $('screen').style.width=Math.floor(W*s)+'px';$('screen').style.height=Math.floor(H*s)+'px';}
+window.addEventListener('resize',fit);
+function toGame(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];}
+function hitHS(x,y){const room=ROOMS[S.room];for(let i=room.hs.length-1;i>=0;i--){const h=room.hs[i];const[a,b,w,hh]=h.r;if(x>=a&&x<a+w&&y>=b&&y<b+hh)return h;}return null;}
+cv.addEventListener('pointermove',e=>{if(!started||busy)return;const[x,y]=toGame(e);const h=hitHS(x,y);showLabel(h?(sel?'Benutze '+ITEMS[sel].n+' mit '+h.name:h.name):'');});
+cv.addEventListener('pointerleave',()=>showLabel(''));
+cv.addEventListener('pointerdown',e=>{if(!started||busy||dlgOpen)return;const[x,y]=toGame(e);const h=hitHS(x,y);sfx('click');
+  if(h){showLabel(sel?'Benutze '+ITEMS[sel].n+' mit '+h.name:h.name);walkTo(h.wx,h.wy,h);}
+  else{showLabel('');if(sel){sel=null;renderInv();}walkTo(x,y,null);}});
+function showLabel(s){const l=$('label');l.textContent=s;l.style.display=s?'block':'none';}
+function walkTo(x,y,h){const room=ROOMS[S.room];
+  if(room.macro){player.tx=Math.max(room.minX,Math.min(room.maxX,x));player.ty=160;}
+  else{player.tx=Math.max(14,Math.min(306,x));player.ty=Math.max(24,Math.min(172,y==null?player.y:y));}
+  pending=h;}
+async function arrive(h){busy=true;const it=sel;sel=null;renderInv();
+  try{if(it){const ok=h.use?await h.use(it):false;if(!ok)await say([['Du',pick(['Das funktioniert so nicht.','Damit komme ich hier nicht weiter.','Nein, das passt hier nicht.'])]]);}
+    else await h.act();}catch(err){console.error(err);}
+  busy=false;showLabel('');setStatus('<b>'+ROOMS[S.room].name+'</b>');save();}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+
+/* ---------- Inventar ---------- */
+const ITEMS={
+ ventilrad:{n:'Ventilrad',d:'Ein rotes Handrad. Etikett: „Bewässerung K3“.',draw:(c)=>{ring2(c,12,12,8,'#e04040');c.fillStyle='#e04040';c.fillRect(4,11,17,2);c.fillRect(11,4,2,17);c.fillStyle='#888';c.fillRect(10,10,4,4);}},
+ wasser:{n:'Wasserkanister',d:'Frisches Wasser aus der Bewässerung der Kuppel.',draw:(c)=>{c.fillStyle='#ddd';c.fillRect(5,6,14,16);c.fillStyle='#4a8af0';c.fillRect(6,10,12,11);c.fillStyle='#aaa';c.fillRect(9,3,6,3);c.fillStyle='#9fd4ff';c.fillRect(7,11,2,6);}},
+ blatt:{n:'Blattprobe',d:'Ein kleines Stück Tomatenblatt. Schlaff und gelblich.',draw:(c)=>{c.fillStyle='#a59a3c';for(let y=4;y<20;y++){const w=Math.round(7*Math.sin((y-4)/16*Math.PI));c.fillRect(12-w,y,w*2,1);}c.fillStyle='#6d6a28';c.fillRect(12,3,1,19);}},
+ paket:{n:'ATP und NADPH',d:'Energie aus der Lichtreaktion: ATP und das Reduktionsmittel NADPH. Beides braucht der Calvin-Zyklus.',draw:(c)=>{c.fillStyle='#c84a3a';c.fillRect(3,5,8,14);c.fillStyle='#2a5ab0';c.fillRect(13,5,8,14);c.fillStyle='#ffd84a';c.fillRect(5,9,4,2);c.fillRect(15,9,4,2);}},
+};
+function ring2(c,x,y,r,col){c.fillStyle=col;for(let a=0;a<360;a+=4){const q=a*Math.PI/180;c.fillRect(Math.round(x+r*Math.cos(q)),Math.round(y+r*Math.sin(q)),2,2);}}
+function renderInv(){const inv=$('inv');inv.innerHTML='';
+  if(!S||!S.inv.length){inv.innerHTML='<span style="color:#56608a;font-size:13px;align-self:center">Inventar leer</span>';}
+  else S.inv.forEach(id=>{const it=ITEMS[id];const d=document.createElement('div');d.className='slot'+(sel===id?' sel':'');d.title=it.n;
+    const c=document.createElement('canvas');c.width=24;c.height=24;it.draw(c.getContext('2d'));d.appendChild(c);
+    d.onclick=()=>{if(busy||dlgOpen)return;sfx('click');if(sel===id){sel=null;renderInv();setStatus('<b>'+it.n+':</b> '+it.d);}else{sel=id;renderInv();setStatus('<b>'+it.n+'</b> ausgewählt. Tippe jetzt auf das Ziel im Bild. Nochmal antippen: ansehen.');}};
+    inv.appendChild(d);});}
+function setStatus(h){$('status').innerHTML=h;}
+
+/* ---------- Dialoge ---------- */
+const WHO={'ORBI':'#6fe3ff','Du':'#ffa65a','Pip':'#e8e070','Pop':'#e8e070','Pip und Pop':'#e8e070','Lumi':'#7ed36b','Aquin':'#7ab0ff','Staffel':'#9ab0ff','Turbo':'#ff8a6a','Ruby':'#d08aff','Erzähler':'#ffffff','Logbuch':'#f2c230'};
+let dlgOpen=false;
+function say(lines){return new Promise(res=>{const d=$('dlg');let i=0;dlgOpen=true;
+  const show=()=>{const[w,t]=lines[i];d.innerHTML='<div class="who" style="color:'+(WHO[w]||'#fff')+'">'+w+'</div><div>'+t+'</div><div class="more">▼ weiter</div>';d.style.display='block';};
+  const next=e=>{e&&e.stopPropagation();i++;sfx('click');if(i>=lines.length){d.style.display='none';d.onpointerdown=null;dlgOpen=false;cv.removeEventListener('pointerdown',cvNext,true);res();}else show();};
+  const cvNext=e=>{e.stopImmediatePropagation();next(e);};
+  d.onpointerdown=next;cv.addEventListener('pointerdown',cvNext,true);show();});}
+function ask(who,q,opts){return new Promise(res=>{const d=$('dlg');dlgOpen=true;
+  d.innerHTML='<div class="who" style="color:'+(WHO[who]||'#fff')+'">'+who+'</div><div>'+q+'</div><div class="opts"></div>';d.style.display='block';d.onpointerdown=null;
+  const box=d.querySelector('.opts');opts.forEach((o,k)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=e=>{e.stopPropagation();sfx('click');d.style.display='none';dlgOpen=false;res(k);};box.appendChild(b);});
+  d.scrollTop=0;});}
+// Quiz im Dialog: wiederholt, bis richtig. opts: [{t,ok,fb}]
+async function quiz(who,q,opts){while(true){const k=await ask(who,q,opts.map(o=>o.t));const o=opts[k];
+  if(o.ok){sfx('ok');if(o.fb)await say([[who,o.fb]]);return;}
+  S.errors++;sfx('bad');await say([[who,o.fb||'Nicht ganz. Überleg noch einmal.']]);}}
+
+/* ---------- Panels (Rätsel) ---------- */
+let panelClose=null;
+function openPanel(title,html,onClose){$('pTitle').textContent=title;$('pBody').innerHTML=html;$('panel').classList.add('on');$('panel').scrollTop=0;panelClose=onClose||null;busy=true;}
+function closePanel(){$('panel').classList.remove('on');busy=false;const f=panelClose;panelClose=null;if(f)f();}
+$('pClose').onclick=()=>{sfx('click');closePanel();};
+function fb(id,ok,html){const e=$(id);e.className='fb '+(ok?'ok':'bad');e.innerHTML=html;if(!ok){S.errors++;sfx('bad');}else sfx('ok');}
+
+/* ===== Rätsel 1: Chromatogramm ===== */
+function stripSVG(x,label,bands){let s=`<rect x="${x}" y="30" width="46" height="250" fill="#f4f1e6" stroke="#888"/>`+
+  `<line x1="${x-4}" y1="70" x2="${x+50}" y2="70" stroke="#4a8af0" stroke-dasharray="4 3" stroke-width="2"/>`+
+  `<line x1="${x-4}" y1="270" x2="${x+50}" y2="270" stroke="#555" stroke-width="2"/>`;
+  bands.forEach(([mm,c],i)=>{const y=270-mm*2.5;s+=`<rect x="${x+5}" y="${y-5}" width="36" height="9" rx="4" fill="${c}"/>`;});
+  return s+`<text x="${x+23}" y="20" fill="#fff" font-size="13" text-anchor="middle">${label}</text>`;}
+const BANDS=[[76,'#f08a1e'],[44,'#2f8f6a'],[34,'#8aa83a'],[20,'#e8d23a']];
+function puzzleChromatogramm(){
+  let svg=`<svg viewBox="0 0 330 300" width="100%" style="max-width:420px;background:#0a0f28">`+stripSVG(60,'Erde (Spinat)',BANDS)+stripSVG(170,'Kuppel 3 (Tomate)',BANDS);
+  // Lineal
+  svg+=`<line x1="250" y1="270" x2="250" y2="70" stroke="#ccc"/>`;
+  for(let mm=0;mm<=80;mm+=10){const y=270-mm*2.5;svg+=`<line x1="246" y1="${y}" x2="254" y2="${y}" stroke="#ccc"/><text x="258" y="${y+4}" fill="#ccc" font-size="11">${mm} mm</text>`;}
+  ['1','2','3','4'].forEach((n,i)=>{const y=270-BANDS[i][0]*2.5;svg+=`<text x="44" y="${y+4}" fill="#ffd84a" font-size="14" font-weight="bold">${n}</text>`;});
+  svg+=`<text x="10" y="74" fill="#8fb4ff" font-size="10">Front</text><text x="10" y="274" fill="#ccc" font-size="10">Start</text></svg>`;
+  const names=['– wählen –','Carotine','Chlorophyll a','Chlorophyll b','Xanthophylle'];
+  const sels=[1,2,3,4].map(n=>`<div class="row"><b style="width:70px">Bande ${n}</b><select id="b${n}">${names.map(x=>`<option>${x}</option>`).join('')}</select></div>`).join('');
+  openPanel('Pigmentanalyse · Dünnschichtchromatogramm',`
+  <div class="cols"><div class="box">${svg}<div class="note">Laufmittelfront nach 80 mm. Eigene Zeichnung, Banden vereinfacht nach einem typischen Dünnschichtchromatogramm.</div></div>
+  <div>
+   <p class="task"><b>1 · Ordne</b> den vier Banden der Kuppel-Probe die Blattfarbstoffe zu (AFB I).</p>${sels}
+   <button class="btn" id="c1">Prüfen</button><div class="fb" id="f1"></div>
+   <div id="s2" style="display:none;margin-top:14px">
+    <p class="task"><b>2 · Berechne</b> den R<sub>f</sub>-Wert von Chlorophyll a (AFB II).</p>
+    <div class="row"><span>R<sub>f</sub> =</span><input type="text" id="rf" inputmode="decimal" size="6" placeholder="0,…"><button class="btn" id="c2">Prüfen</button></div><div class="fb" id="f2"></div>
+   </div>
+   <div id="s3" style="display:none;margin-top:14px">
+    <p class="task"><b>3 · Beurteile</b> den Befund: Was folgt aus dem Vergleich der beiden Proben? (AFB III)</p>
+    <div id="mc3"></div><div class="fb" id="f3"></div>
+   </div>
+  </div></div>`);
+  $('c1').onclick=()=>{const want=['Carotine','Chlorophyll a','Chlorophyll b','Xanthophylle'];const got=[1,2,3,4].map(n=>$('b'+n).value);
+    if(got.some(v=>v.startsWith('–'))){fb('f1',false,'Ordne erst allen vier Banden einen Farbstoff zu.');S.errors--;return;}
+    const ok=got.every((v,i)=>v===want[i]);
+    if(ok){fb('f1',true,'Richtig. Die Farben verraten es: orange Carotine laufen am weitesten, darunter das blaugrüne Chlorophyll a, das gelbgrüne Chlorophyll b und die gelben Xanthophylle.');$('s2').style.display='block';}
+    else fb('f1',false,'Noch nicht. Tipp: Achte auf die Farben. Chlorophyll a ist blaugrün, Chlorophyll b gelbgrün, Carotine orange, Xanthophylle gelb.');};
+  $('c2').onclick=()=>{const v=parseFloat($('rf').value.replace(',','.'));
+    if(isNaN(v)){fb('f2',false,'Gib eine Zahl ein, zum Beispiel 0,3.');S.errors--;return;}
+    if(Math.abs(v-0.55)<0.015){fb('f2',true,'Richtig: R<sub>f</sub> = 44 mm : 80 mm = 0,55.');$('s3').style.display='block';mc('mc3','f3',[
+      {t:'Die Kuppelpflanzen haben ihre Farbstoffe verloren. Das erklärt den Ausfall.',fb:'Sieh noch einmal hin: Beide Proben zeigen dieselben vier Banden.'},
+      {t:'Die Blätter enthalten alle vier Farbstoffe wie die Vergleichsprobe. An den Pigmenten liegt der Ausfall nicht.',ok:1,fb:'Genau. Die Pigmente sind vollständig. Der Fehler muss woanders liegen.'},
+      {t:'Die Kuppelpflanzen haben zusätzliche gelbe Farbstoffe gebildet, weil sie krank sind.',fb:'Gelbe Banden (Carotine, Xanthophylle) hat auch die gesunde Vergleichsprobe. Sie werden nicht neu gebildet.'}],
+      ()=>{setTimeout(async()=>{closePanel();setF('p1');letter('G');await say([['ORBI','Analyse gespeichert. Die Pigmente sind in Ordnung. Quarantäne aufgehoben, die Tür zu Kuppel 3 ist offen.']]);},900);});}
+    else fb('f2',false,'Nicht ganz. R<sub>f</sub> = Laufstrecke des Farbstoffs : Laufstrecke des Laufmittels. Lies beide Strecken ab der Startlinie ab.');};
+}
+function mc(boxId,fbId,opts,onOk){const box=$(boxId);box.innerHTML='';opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.style.display='block';b.style.width='100%';b.style.marginBottom='6px';b.textContent=o.t;
+  b.onclick=()=>{if(box.dataset.done)return;fb(fbId,!!o.ok,o.fb||(o.ok?'Richtig.':'Nicht ganz.'));if(o.ok){box.dataset.done=1;onOk&&onOk();}else b.classList.add('bad');};box.appendChild(b);});}
+
+/* ===== Rätsel 2: LED-Spektrum ===== */
+// Modellkurven (relativ), vereinfacht nach typischen Lehrbuchdarstellungen
+const CURVES={
+ chla:[[400,.45],[420,.8],[430,1],[440,.85],[460,.25],[480,.08],[520,.03],[560,.04],[600,.12],[630,.2],[650,.45],[662,.8],[675,.35],[690,.05],[700,0]],
+ chlb:[[400,.2],[430,.45],[453,1],[470,.55],[490,.08],[520,.02],[560,.03],[600,.08],[630,.25],[642,.6],[655,.25],[680,.02],[700,0]],
+ car:[[400,.25],[425,.6],[450,.9],[465,.8],[480,.95],[500,.55],[515,.1],[530,0],[700,0]],
+ wirk:[[400,.55],[430,.88],[450,.95],[480,.85],[500,.6],[530,.35],[560,.32],[590,.5],[620,.68],[660,1],[680,.85],[700,.2]]};
+function cv1(c,l){const p=CURVES[c];for(let i=1;i<p.length;i++)if(l<=p[i][0]){const[a,b]=[p[i-1],p[i]];return a[1]+(b[1]-a[1])*(l-a[0])/(b[0]-a[0]);}return 0;}
+const LEDS=[{id:'b',n:'Blau 450 nm',l:450,c:'#4a6aff'},{id:'g',n:'Grün 530 nm',l:530,c:'#3aff6a'},{id:'y',n:'Gelb 590 nm',l:590,c:'#ffd23a'},{id:'r',n:'Rot 660 nm',l:660,c:'#ff3a4a'}];
+function puzzleLED(){let on=new Set(['g']);
+  const X=l=>40+(l-400)*1.6,Y=v=>230-v*170;
+  const path=c=>{let d='';for(let l=400;l<=700;l+=4)d+=(d?'L':'M')+X(l).toFixed(1)+','+Y(cv1(c,l)).toFixed(1);return d;};
+  let svg=`<svg viewBox="0 0 540 290" width="100%" style="background:#0a0f28">`;
+  for(let l=400;l<=700;l+=4){const hue=l<490?240-(l-400)*0.6:(l<580?180-(l-490)*1.4:Math.max(0,55-(l-580)*0.5));svg+=`<rect x="${X(l)}" y="236" width="7" height="8" fill="hsl(${hue},90%,55%)"/>`;}
+  svg+=`<line x1="40" y1="230" x2="520" y2="230" stroke="#ccc"/><line x1="40" y1="230" x2="40" y2="50" stroke="#ccc"/>`;
+  for(let l=400;l<=700;l+=50)svg+=`<text x="${X(l)}" y="260" fill="#ccc" font-size="12" text-anchor="middle">${l}</text>`;
+  svg+=`<text x="520" y="282" fill="#ccc" font-size="11" text-anchor="end">Wellenlänge in nm</text><text x="44" y="44" fill="#ccc" font-size="11">relative Absorption bzw. Fotosyntheserate</text>`;
+  svg+=`<g id="ledbars"></g>`;
+  svg+=`<path d="${path('chla')}" stroke="#2fbf7a" stroke-width="2.5" fill="none"/><path d="${path('chlb')}" stroke="#b8d84a" stroke-width="2.5" fill="none"/><path d="${path('car')}" stroke="#f0901e" stroke-width="2.5" fill="none"/><path d="${path('wirk')}" stroke="#fff" stroke-width="3" stroke-dasharray="7 5" fill="none"/>`;
+  svg+=`</svg>`;
+  const legend=`<div class="note" style="color:#ddd"><span style="color:#2fbf7a">━ Chlorophyll a</span> · <span style="color:#b8d84a">━ Chlorophyll b</span> · <span style="color:#f0901e">━ Carotinoide</span> · <b>╍ Wirkungsspektrum</b> (Fotosyntheserate)</div>`;
+  openPanel('LED-Steuerung · Kuppel 3',`
+   <div class="cols"><div class="box">${svg}${legend}<div class="note">Modellkurven, vereinfacht. Eigene Zeichnung.</div></div>
+   <div><p class="task"><b>Der Sturm lässt nur Strom für zwei LED-Kanäle.</b> Wähle die zwei Kanäle, mit denen die Pflanzen am meisten Fotosynthese betreiben. <b>Begründe</b> deine Wahl danach (AFB II).</p>
+   <div class="row" id="leds"></div>
+   <div class="box" style="margin:8px 0">Energie: <b id="en"></b> · Fotosyntheserate (Modell): <b id="rt"></b><div style="height:14px;border:2px solid #4a5590;margin-top:6px"><div id="rtb" style="height:100%;background:#5fd38a;width:0"></div></div></div>
+   <button class="btn" id="save">Programm speichern</button><div class="fb" id="f1"></div>
+   <div id="s2" style="display:none;margin-top:14px"><p class="task"><b>Erkläre:</b> Die Blätter sind grün. Was bedeutet das für grünes Licht? (AFB II)</p><div id="mc2"></div><div class="fb" id="f2"></div></div>
+   </div></div>`);
+  const upd=()=>{$('leds').innerHTML='';LEDS.forEach(L=>{const b=document.createElement('button');b.className='btn'+(on.has(L.id)?' on':'');b.style.borderColor=L.c;b.textContent=(on.has(L.id)?'● ':'○ ')+L.n;
+      b.onclick=()=>{sfx('click');if(on.has(L.id))on.delete(L.id);else{if(on.size>=2){$('f1').className='fb bad';$('f1').textContent='Nur zwei Kanäle möglich. Schalte erst einen ab.';return;}on.add(L.id);}$('f1').className='fb';upd();};$('leds').appendChild(b);});
+    let r=0;on.forEach(id=>{const L=LEDS.find(x=>x.id===id);r+=cv1('wirk',L.l);});const pct=Math.round(r/(cv1('wirk',450)+cv1('wirk',660))*100);
+    $('en').textContent=on.size+' von 2 Kanälen';$('rt').textContent=pct+' %';$('rtb').style.width=Math.min(100,pct)+'%';
+    $('ledbars').innerHTML=[...on].map(id=>{const L=LEDS.find(x=>x.id===id);return `<rect x="${X(L.l)-5}" y="50" width="10" height="180" fill="${L.c}" opacity=".35"/>`;}).join('');};
+  upd();
+  $('save').onclick=()=>{if(on.size<2){fb('f1',false,'Nutze beide Kanäle.');S.errors--;return;}
+    if(on.has('b')&&on.has('r')){fb('f1',true,'Programm gespeichert: Blau und Rot. Bei diesen Wellenlängen ist das Wirkungsspektrum am höchsten. Chlorophyll a und b absorbieren hier stark, im Blau helfen die Carotinoide mit.');$('save').disabled=true;$('s2').style.display='block';
+      mc('mc2','f2',[
+       {t:'Grünes Licht wird gar nicht genutzt.',fb:'Sieh dir das Wirkungsspektrum bei 530 nm an. Es ist niedrig, aber nicht null.'},
+       {t:'Grünes Licht wird von den Chlorophyllen am stärksten absorbiert. Deshalb sieht das Blatt grün aus.',fb:'Umgekehrt: Was wir sehen, ist das Licht, das das Blatt zurückwirft oder durchlässt.'},
+       {t:'Grünes Licht wird kaum absorbiert, sondern größtenteils zurückgeworfen oder durchgelassen. Es trägt nur wenig zur Fotosynthese bei.',ok:1,fb:'Genau. Wenig ist nicht nichts: Ein kleiner Teil des grünen Lichts wird trotzdem genutzt.'}],
+       ()=>setTimeout(async()=>{closePanel();setF('p2');letter('L');bgCache={};await say([['ORBI','Lichtprogramm Rot-Blau aktiv. Fotosyntheserate steigt auf 25 %.'],['ORBI','Das reicht noch lange nicht. Im Technikraum kannst du das Klima prüfen.']]);},900));}
+    else{const tips=[];if(on.has('g'))tips.push('Grün (530 nm) liegt im Tal des Wirkungsspektrums.');if(on.has('y'))tips.push('Gelb ist besser als Grün, aber nicht im Maximum.');
+      fb('f1',false,'Das geht besser. '+tips.join(' ')+' Wo liegen die beiden höchsten Bereiche der gestrichelten Kurve?');}};
+}
+
+/* ===== Rätsel 3: Klima / begrenzender Faktor ===== */
+function puzzleKlima(){let st={L:60,C:400,T:8},used=0,phase=1,tried=[];
+  const fL=l=>l>=100?.9:(l>=60?.75:.1),fC=c=>c>=1500?.9:.5,fT=t=>t>=22?.95:.25;
+  const rate=()=>Math.min(fL(st.L),fC(st.C),fT(st.T));
+  openPanel('Klimamonitor · begrenzender Faktor',`
+   <div class="cols"><div class="box" id="gauges"></div>
+   <div><p class="task"><b>Strom reicht nur für eine Maßnahme nach der anderen.</b> Wähle jeweils die Maßnahme, die die Fotosyntheserate wirklich steigert. Nutze dabei, was du über begrenzende Faktoren weißt (AFB II).</p>
+   <div class="row" id="acts"></div><div class="fb" id="f1"></div>
+   <div id="s2" style="display:none;margin-top:12px"><p class="task"><b>Erkläre</b>, warum die Temperatur bei 8 °C die Fotosyntheserate so stark begrenzt (AFB II).</p><div id="mc2"></div><div class="fb" id="f2"></div></div>
+   <div class="note">Modell: Die Rate richtet sich nach dem Faktor, der am stärksten begrenzt. Modellwerte.</div></div></div>`);
+  const gauge=(n,v,u,f)=>`<div style="margin:8px 0"><b>${n}</b>: ${v} ${u}<div style="height:12px;border:2px solid #4a5590;margin-top:4px"><div style="height:100%;width:${f*100}%;background:${f<.4?'#ff8a7a':(f<.8?'#f2c230':'#5fd38a')}"></div></div></div>`;
+  const draw=()=>{$('gauges').innerHTML=gauge('Licht (Rot-Blau)',st.L,'%',fL(st.L))+gauge('CO₂ in der Kuppelluft',st.C,'ppm',fC(st.C))+gauge('Temperatur',st.T,'°C',fT(st.T))+
+      `<hr style="border-color:#34407a"><div style="font-size:18px"><b>Fotosyntheserate (Modell): ${Math.round(rate()*100)} %</b></div><div style="height:16px;border:2px solid #4a5590;margin-top:4px"><div style="height:100%;width:${rate()*100}%;background:#5fd38a"></div></div>`;
+    const A=[{id:'T',n:'Heizung auf 22 °C',f:()=>st.T=22},{id:'C',n:'CO₂ aus Marsluft einleiten (1500 ppm)',f:()=>st.C=1500},{id:'L',n:'Licht auf 100 %',f:()=>st.L=100}];
+    $('acts').innerHTML='';A.forEach(a=>{const b=document.createElement('button');b.className='btn';b.textContent=a.n;
+      const doneNow=(a.id==='T'&&st.T===22)||(a.id==='C'&&st.C===1500);b.disabled=doneNow||phase>2;
+      b.onclick=()=>{sfx('click');const before=rate();const old={...st};a.f();const after=rate();draw();
+        if(after>before+0.01){if(phase===1){fb('f1',true,'Die Rate steigt von '+Math.round(before*100)+' auf '+Math.round(after*100)+' %. Die Temperatur war der begrenzende Faktor. Jetzt ist Strom für eine weitere Maßnahme frei.');phase=2;draw();}
+          else{fb('f1',true,'Die Rate steigt auf '+Math.round(after*100)+' %. Nach der Temperatur hat das CO₂ begrenzt. Praktisch: Marsluft besteht zu 95 % aus CO₂.');phase=3;draw();$('s2').style.display='block';
+            mc('mc2','f2',[
+             {t:'Bei Kälte absorbieren die Pigmente weniger Licht.',fb:'Die Lichtabsorption durch die Pigmente hängt kaum von der Temperatur ab.'},
+             {t:'Die Reaktionen, die CO₂ in Zucker einbauen, werden von Enzymen katalysiert. Bei niedriger Temperatur laufen sie langsam ab.',ok:1,fb:'Richtig. Vor allem die enzymatischen Reaktionen des Calvin-Zyklus werden bei Kälte langsam, wie du es von Enzymen kennst.'},
+             {t:'Bei Kälte gefriert das Wasser in den Blättern.',fb:'Bei 8 °C gefriert noch nichts. Denk an die Enzyme.'}],
+             ()=>setTimeout(async()=>{closePanel();setF('p3');letter('U');bgCache={};await say([['ORBI','Heizung 22 °C, CO₂ 1500 ppm. Laut Modell müsste die Rate jetzt bei 75 % liegen.'],['ORBI','Aber der Sensor in der Kuppel misst weiterhin nur 25 %. Die Blätter nehmen das CO₂ kaum auf.'],['Du','Dann liegt der Fehler im Blatt selbst. Ich brauche die Nanosonde.'],['ORBI','Dafür brauchst du eine Blattprobe aus dem Gewächshaus. Und die Pflanzen waren drei Tage ohne Bewässerung. Prüf auch das Wasser.']]);},900));}}
+        else{st=old;fb('f1',false,'Du hast den Strom eingesetzt, aber die Rate bleibt bei '+Math.round(before*100)+' %. Dieser Faktor war nicht der begrenzende. Die Maßnahme wurde zurückgenommen. Welcher Balken ist am kürzesten?');draw();}};
+      $('acts').appendChild(b);});};
+  draw();
+}
+
+/* ===== Blatt: Schließzellen ===== */
+async function talkGuards(){
+  if(F('p4')){await say([['Pip','Offen! CO₂ kommt rein.'],['Pop','Und wir verlieren dabei Wasserdampf. Solange die Wurzeln nachliefern, ist das in Ordnung.']]);return;}
+  await say([['Pip','Halt! Hier kommt niemand durch.'],['Pop','Wir sind die Schließzellen. Wir bewachen die Spaltöffnung.'],['Du','Die Pflanze braucht aber CO₂. Warum seid ihr zu?'],
+    ['Pip','Drei Tage kein Wasser! Wenn wir offen bleiben, verdunstet das letzte Wasser aus dem Blatt.'],['Pop','Wir sind ganz schlapp. Ohne Wasser bekommen wir die Tür nicht auf.']]);
+  if(has('wasser'))await say([['ORBI','Du hast Wasser dabei. Tipp unten auf den Kanister und dann auf Pip und Pop.']]);}
+async function waterGuards(){busy=true;await say([['Du','Hier, frisches Wasser für euch. Die Bewässerung läuft auch wieder.'],['Pip','Ahhh! Wir füllen uns … wir werden prall …'],['Pop','… und wenn wir prall sind, biegen wir uns auseinander. Die Spaltöffnung geht auf!']]);
+  setF('p4');take('wasser');bgCache={};
+  await quiz('Pip','Kleine Kontrollfrage, bevor ihr durchgeht: Was passiert jetzt an der offenen Spaltöffnung?',[
+   {t:'O₂ strömt in das Blatt, CO₂ strömt hinaus.',fb:'Andersherum. Welches Gas braucht die Fotosynthese als Ausgangsstoff?'},
+   {t:'CO₂ strömt in das Blatt. O₂ und Wasserdampf strömen hinaus.',ok:1,fb:'Genau. Das CO₂ verteilt sich über die Lufträume im Schwammgewebe bis zu den Zellen.'},
+   {t:'Durch die Spaltöffnung kommt das Wasser für die Fotosynthese ins Blatt.',fb:'Das Wasser kommt über die Wurzeln und die Leitbündel. Durch die Spaltöffnung geht nur Gas.'}]);
+  letter('C');await say([['ORBI','CO₂-Aufnahme steigt. Jetzt weiter in eine Palisadenzelle, oben. Dort sitzen die meisten Chloroplasten.']]);}
+
+/* ===== Thylakoid: Figuren ===== */
+async function talkLumi(){
+  if(!F('lumi')){await say([['Lumi','Oh! Besuch! Ich bin Lumi, ein Fotosystem. Um mich herum sitzen viele Pigmente, die Licht einfangen.'],
+    ['Lumi','Drei Tage nur grünes Notlicht! Das meiste davon ist an mir abgeprallt. Ich hab fast geschlafen.'],
+    ['Lumi','Jetzt ist rot-blaues Licht da, das kann ich gut gebrauchen. Aber die anderen wissen nicht mehr, was sie tun sollen.'],
+    ['Lumi','Wenn mich Licht trifft, gebe ich energiereiche Elektronen ab. Die Lücke muss jemand füllen. Frag Aquin, unten im Innenraum.']]);setF('lumi');return;}
+  if(!F('aquin')){await say([['Lumi','Aquin, unten im Innenraum, muss mir Elektronen nachliefern. Sprich mit ihm.']]);return;}
+  if(!F('p5')){await say([['Lumi','Meine Elektronen müssen weitergereicht werden. Die Elektronen-Staffel in der Membran hat die Reihenfolge vergessen.']]);return;}
+  await say([['Lumi','Licht rein, Elektronen raus. So macht das Spaß!']]);}
+async function talkAquin(){
+  if(!F('lumi')){await say([['Aquin','Hm? Ich bin Aquin, ein Wassermolekül. Sprich erst mit Lumi, dem Fotosystem da oben.']]);return;}
+  if(F('aquin')){await say([['Aquin','Gespalten und glücklich. Mein Sauerstoff steigt als O₂ aus dem Blatt.']]);return;}
+  await say([['Aquin','Lumi braucht Elektronen? Die kann ich liefern. Dafür werde ich gespalten.'],['Aquin','Aber vorher will ich wissen, was aus mir wird.']]);
+  await quiz('Aquin','Woher stammt der Sauerstoff, den die Pflanze an die Kuppelluft abgibt?',[
+   {t:'Aus dem CO₂, das die Pflanze aufnimmt.',fb:'Das dachte man lange. Versuche wie der von Hill haben gezeigt: Sauerstoff entsteht auch ganz ohne CO₂.'},
+   {t:'Aus der Glucose, die die Pflanze herstellt.',fb:'Die Glucose ist ein Produkt. Der Sauerstoff wird nicht aus ihr gebildet.'},
+   {t:'Aus dem Wasser, das bei der Lichtreaktion gespalten wird.',ok:1,fb:'Genau! Bei meiner Spaltung entstehen Elektronen für Lumi, Protonen (H⁺) im Innenraum und Sauerstoff.'}]);
+  setF('aquin');bgCache={};await say([['Aquin','Dann los: Spaltung! Elektronen an Lumi, H⁺ bleiben hier im Lumen, O₂ geht nach draußen.'],['Lumi','Danke, Aquin! Jetzt muss die Staffel meine Elektronen weitertragen.']]);}
+async function talkStaffel(){
+  if(!F('aquin')){await say([['Staffel','Wir sind die Elektronen-Staffel. Wir reichen Elektronen durch die Membran weiter. Aber gerade kommt nichts. Erst Lumi und Aquin!']]);return;}
+  if(F('p5')){await say([['Staffel','Elektronen laufen, Protonen werden gepumpt. Alles im Takt!']]);return;}
+  await say([['Staffel','Wir haben drei Tage stillgestanden und die Reihenfolge vergessen! Kannst du uns den Ablauf der Lichtreaktion vorsagen?']]);
+  puzzleKette();}
+async function talkTurbo(){
+  if(!F('p5')){await say([['Turbo','Ich bin Turbo, die ATP-Synthase. Ich drehe mich nur, wenn Protonen durch mich hindurchströmen. Gerade strömt nichts.']]);return;}
+  if(F('p6')){await say([['Turbo','Wrrrrr! Jede Umdrehung bringt ATP. Ab damit ins Stroma!']]);return;}
+  await say([['Turbo','Endlich! Im Lumen stauen sich die Protonen. Ich spüre den Druck.'],['Turbo','Aber ich bin ein Präzisionsmotor. Erklär mir erst, wie ich laufe.']]);
+  await quiz('Turbo','In welche Richtung strömen die Protonen (H⁺) durch mich hindurch?',[
+   {t:'Vom Stroma ins Lumen, weil dort weniger Platz ist.',fb:'Schau, wo sich die H⁺ gerade sammeln. Stoffe strömen von hoher zu niedriger Konzentration.'},
+   {t:'Vom Lumen ins Stroma, von hoher zu niedriger Konzentration.',ok:1,fb:'Richtig! Das Konzentrationsgefälle treibt mich an, wie Wasser ein Wasserrad.'},
+   {t:'Gar nicht. Ich werde von ATP angetrieben.',fb:'Das wäre verkehrt herum: Ich stelle ATP her, ich verbrauche es hier nicht.'}]);
+  await quiz('Turbo','Und wo kommt mein ATP heraus? Wohin muss es?',[
+   {t:'Ins Lumen, denn dort ist der Wasserspeicher.',fb:'Mein Kopf ragt nach oben. Und wo wartet der Calvin-Zyklus?'},
+   {t:'Ins Stroma, denn dort braucht es der Calvin-Zyklus.',ok:1,fb:'Genau. Mein Kopf ragt ins Stroma, dort wird das ATP gebraucht.'}]);
+  setF('p6');letter('S');give('paket');bgCache={};
+  await say([['Turbo','Wrrrrr! ATP für alle!'],['Staffel','Und NADPH haben wir auch schon gebildet.'],['ORBI','ATP und NADPH sind im Inventar. Rechts geht es ins Stroma zum Calvin-Zyklus.']]);}
+
+/* ===== Rätsel 5: Ablauf der Lichtreaktion ===== */
+function puzzleKette(){
+  const steps=['Licht trifft auf die Pigmente des Fotosystems und regt sie an.','Das Fotosystem gibt energiereiche Elektronen ab. Die Lücke füllen Elektronen aus der Wasserspaltung.','Die Elektronen werden über die Elektronentransportkette in der Thylakoidmembran weitergereicht.','Dabei werden Protonen (H⁺) aus dem Stroma in das Lumen gepumpt.','Am Ende reduzieren die Elektronen NADP⁺ zu NADPH.'];
+  const order=[3,0,4,2,1];let n=0;
+  openPanel('Elektronen-Staffel · Ablauf der Lichtreaktion',`<p class="task"><b>Ordne</b> die Schritte der Lichtreaktion: Tippe sie in der richtigen Reihenfolge an (AFB I–II).</p>
+   <div class="cols"><div><b>Karten</b><div id="pool"></div></div><div><b>Dein Ablauf</b><div id="done"></div></div></div><div class="fb" id="f1"></div>
+   <div class="note">Vereinfacht: Hier steht ein Fotosystem stellvertretend für zwei (★ siehe Bonusraum).</div>`);
+  order.forEach(k=>{const d=document.createElement('div');d.className='card';d.textContent=steps[k];
+    d.onclick=()=>{if(d.classList.contains('done'))return;
+      if(k===n){sfx('click');d.classList.add('done');const c=d.cloneNode(true);c.textContent=(n+1)+'. '+steps[k];$('done').appendChild(c);d.style.display='none';n++;$('f1').className='fb';
+        if(n===steps.length){fb('f1',true,'Richtig. Die Staffel läuft wieder: Elektronen fließen, H⁺ sammeln sich im Lumen, NADPH entsteht.');
+          setTimeout(async()=>{closePanel();setF('p5');letter('O');bgCache={};await say([['Staffel','Hepp! Hepp! Weiterreichen! Wir haben den Takt wieder!'],['Turbo','He, was ist das? Im Lumen wird es eng vor lauter Protonen …']]);},1200);}}
+      else{S.errors++;sfx('bad');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');$('f1').className='fb bad';$('f1').textContent='Das kommt noch nicht dran. Was muss passieren, bevor das möglich ist?';}};
+    $('pool').appendChild(d);});}
+
+/* ===== Stroma: Ruby + Rätsel 7 ===== */
+async function talkRuby(){
+  if(F('p7')){await say([['Ruby','Ich bin das häufigste Protein der Erde, wusstest du das? Und ich schaffe nur wenige CO₂ pro Sekunde. Darum braucht es so viele von mir.']]);return;}
+  if(!F('ruby')){await say([['Ruby','Chrrr … Hm? Ich bin Ruby, das Enzym Rubisco. Ich binde CO₂ an das Karussell.'],
+    ['Ruby','Drei Tage kam kein CO₂ an, kein ATP, kein NADPH. Da bin ich eingeschlafen. Das Karussell steht.'],
+    ['Ruby','Jetzt kommt CO₂ durch die Spaltöffnungen. Und du hast ATP und NADPH dabei? Dann richte das Karussell ein. Jede Station braucht das Richtige.']]);setF('ruby');return;}
+  await say([['Ruby','Das Karussell hat drei Stationen. Tipp drauf und belade sie.']]);}
+function puzzleCalvin(){
+  const ST=[{d:'Ein CO₂-Molekül wird an den Akzeptor RuBP (C₅) gebunden. Es entstehen zwei C₃-Körper.',n:'Fixierung',need:['CO₂']},
+           {d:'Die C₃-Körper werden unter Energieaufwand zu energiereichen Zuckerbausteinen umgebaut. Ein Teil verlässt das Karussell als Zucker.',n:'Reduktion',need:['ATP','NADPH']},
+           {d:'Aus den übrigen Zuckerbausteinen wird der Akzeptor RuBP zurückgebildet.',n:'Regeneration',need:['ATP']}];
+  const IN=['CO₂','O₂','ATP','NADPH','H₂O'],NAMES=['– wählen –','Fixierung','Reduktion','Regeneration'];
+  const choice=ST.map(()=>new Set());
+  openPanel('Calvin-Karussell · im Stroma',`<p class="task"><b>Benenne</b> die drei Stationen und <b>ordne</b> jeder Station zu, was dort hineingeht (AFB I–II). Nicht jeder Stoff wird gebraucht.</p>
+   <div id="sts"></div><button class="btn" id="chk">Karussell starten</button><div class="fb" id="f1"></div>
+   <div id="s2" style="display:none;margin-top:14px"><p class="task"><b>Begründe:</b> Was passiert mit dem Calvin-Zyklus, wenn in Kuppel 3 das Licht ausfällt? (AFB II)</p><div id="mc2"></div><div class="fb" id="f2"></div></div>
+   <div id="s3" style="display:none;margin-top:14px"><p class="task"><b>Ermittle:</b> Wie oft muss eine Fixierung stattfinden, damit genug Kohlenstoff für ein Glucosemolekül (C₆H₁₂O₆) gebunden ist? (AFB II)</p><div id="mc3"></div><div class="fb" id="f3"></div></div>`);
+  ST.forEach((s,i)=>{const d=document.createElement('div');d.className='box';d.style.margin='8px 0';
+    d.innerHTML=`<div class="row"><b>Station ${i+1}</b><select id="n${i}">${NAMES.map(x=>`<option>${x}</option>`).join('')}</select><span id="ok${i}"></span></div><div style="margin:4px 0 6px">${s.d}</div><div id="ch${i}"></div>`;
+    $('sts').appendChild(d);IN.forEach(x=>{const c=document.createElement('span');c.className='chip';c.textContent=x;c.onclick=()=>{sfx('click');if(choice[i].has(x))choice[i].delete(x);else choice[i].add(x);c.classList.toggle('on');};$('ch'+i).appendChild(c);});});
+  $('chk').onclick=()=>{let all=true,anyEmpty=false;ST.forEach((s,i)=>{const nm=$('n'+i).value;if(nm.startsWith('–')||!choice[i].size)anyEmpty=true;
+      const ok=nm===s.n&&choice[i].size===s.need.length&&s.need.every(x=>choice[i].has(x));$('ok'+i).textContent=ok?'✔':'✘';$('ok'+i).style.color=ok?'#5fd38a':'#ff8a7a';if(!ok)all=false;});
+    if(anyEmpty){fb('f1',false,'Benenne jede Station und wähle bei jeder mindestens einen Stoff.');S.errors--;return;}
+    if(all){fb('f1',true,'Das Karussell dreht sich! CO₂ wird fixiert, mit ATP und NADPH reduziert, und RuBP wird mit ATP regeneriert.');$('chk').disabled=true;$('s2').style.display='block';
+      mc('mc2','f2',[
+       {t:'Nichts. Der Calvin-Zyklus heißt auch „Dunkelreaktion“, er läuft im Dunkeln einfach weiter.',fb:'Vorsicht, Falle! Der Name ist irreführend. Was liefert ATP und NADPH?'},
+       {t:'Er kommt nach kurzer Zeit zum Stillstand, weil ATP und NADPH aus der Lichtreaktion fehlen.',ok:1,fb:'Richtig. Der Calvin-Zyklus braucht selbst kein Licht, aber die Produkte der Lichtreaktion. Ohne Nachschub steht er bald still.'},
+       {t:'Er läuft rückwärts und setzt CO₂ frei.',fb:'Er läuft nicht rückwärts. Er bleibt stehen, sobald der Nachschub fehlt.'}],
+       ()=>{$('s3').style.display='block';mc('mc3','f3',[{t:'1-mal'},{t:'3-mal',fb:'3 C reichen nur für einen C₃-Baustein. Glucose hat 6 C.'},{t:'6-mal',ok:1,fb:'Richtig: Jede Fixierung bindet ein CO₂, also ein C-Atom. Für C₆ braucht es sechs.'},{t:'12-mal',fb:'Zu viel. Zähle die C-Atome in der Glucose.'}].map(o=>o.ok||o.fb?o:{...o,fb:'Ein CO₂ bringt genau ein C-Atom mit. Wie viele C hat Glucose?'}),
+         ()=>setTimeout(async()=>{closePanel();setF('p7');letter('E');bgCache={};await finale();},1000));});}
+    else fb('f1',false,'Noch nicht alle Stationen stimmen (✘). Lies die Beschreibung genau: Wo wird CO₂ gebunden, wo wird Energie und Reduktionsmittel gebraucht?');};
+}
+
+/* ===== ★ Bonus ===== */
+function puzzleBonus(){
+  openPanel('★ Energietreppe · erhöhtes Niveau (freiwillig)',`<p class="note" style="margin-top:0">★ Dieser Raum geht über das grundlegende Niveau hinaus. Er ist freiwillig.</p>
+   <div class="cols"><div class="box"><svg viewBox="0 0 300 200" width="100%"><rect width="300" height="200" fill="#1a0f2e"/>
+    <text x="10" y="16" fill="#ccc" font-size="10">Energie der Elektronen ↑</text><line x1="20" y1="190" x2="20" y2="22" stroke="#ccc"/>
+    <text x="30" y="180" fill="#7ab0ff" font-size="11">H₂O</text><line x1="60" y1="176" x2="60" y2="60" stroke="#ffd84a" stroke-width="3"/><text x="66" y="120" fill="#ffd84a" font-size="11">Licht</text><text x="40" y="56" fill="#fff" font-size="11">FS II</text>
+    <line x1="80" y1="64" x2="150" y2="130" stroke="#aaa" stroke-width="2"/><text x="96" y="112" fill="#aaa" font-size="10">Transportkette</text>
+    <line x1="160" y1="134" x2="160" y2="30" stroke="#ffd84a" stroke-width="3"/><text x="166" y="90" fill="#ffd84a" font-size="11">Licht</text><text x="140" y="26" fill="#fff" font-size="11">FS I</text>
+    <line x1="176" y1="34" x2="240" y2="60" stroke="#aaa" stroke-width="2"/><text x="220" y="76" fill="#38e07a" font-size="11">NADPH</text></svg>
+    <div class="note">Stark vereinfachtes Energieschema (Z-Schema), eigene Zeichnung, ohne Zahlenwerte.</div></div>
+   <div><p class="task"><b>★ 1 · Erkläre</b> die Aufgabe des Lichtsammelkomplexes.</p><div id="m1"></div><div class="fb" id="f1"></div>
+   <div id="s2" style="display:none"><p class="task"><b>★ 2 · Erläutere</b>, warum zwei Fotosysteme hintereinander arbeiten.</p><div id="m2"></div><div class="fb" id="f2"></div></div></div></div>`);
+  mc('m1','f1',[
+   {t:'Viele Pigmente fangen Licht verschiedener Wellenlängen ein und leiten die Energie zum Reaktionszentrum weiter.',ok:1,fb:'Richtig. Das Reaktionszentrum allein würde nur wenig Licht treffen. Der Lichtsammelkomplex wirkt wie eine Antenne.'},
+   {t:'Die Pigmente speichern das Licht, bis es dunkel wird.',fb:'Licht lässt sich nicht speichern. Die Energie wird in Bruchteilen von Sekunden weitergeleitet.'},
+   {t:'Im Lichtsammelkomplex wird ATP gebildet.',fb:'ATP bildet die ATP-Synthase. Der Lichtsammelkomplex leitet Energie weiter.'}],()=>{$('s2').style.display='block';
+   mc('m2','f2',[
+    {t:'Eine einzige Anregung reicht nicht, um die Elektronen vom Energieniveau des Wassers bis auf das von NADPH zu heben. Sie werden zweimal angeregt.',ok:1,fb:'Genau. Dazwischen geben die Elektronen in der Transportkette Energie ab, die zum Pumpen von H⁺ genutzt wird.'},
+    {t:'Ein Fotosystem bildet ATP, das andere O₂.',fb:'Das trifft nicht zu. Schau dir an, wie hoch die Elektronen insgesamt steigen müssen.'},
+    {t:'Damit die Pflanze auch nachts Fotosynthese betreiben kann.',fb:'Beide Fotosysteme brauchen Licht.'}],()=>setTimeout(async()=>{closePanel();setF('bonus');await say([['ORBI','★ Bonus geschafft! Das steht auch im Missionsbericht.']]);},900));});}
+
+/* ---------- Szenenwechsel ---------- */
+function fadeOut(txt){return new Promise(r=>{$('fade').classList.add('on');if(txt){$('fadeTxt').innerHTML=txt.replace(/\n/g,'<br>');$('fadeTxt').classList.add('on');}setTimeout(r,txt?1500:480);});}
+function fadeIn(){return new Promise(r=>{$('fade').classList.remove('on');$('fadeTxt').classList.remove('on');setTimeout(r,450);});}
+async function go(room,x,y){busy=true;sfx('door');await fadeOut();enterRoom(room,x,y);await fadeIn();busy=false;}
+function enterRoom(room,x,y){S.room=room;const R0=ROOMS[room];player.x=player.tx=x!=null?x:150;player.y=player.ty=R0.macro?160:(y!=null?y:150);pending=null;
+  const sc=$('scale');if(R0.scale){sc.textContent=R0.scale;sc.style.display='block';}else sc.style.display='none';
+  setStatus('<b>'+R0.name+'</b>');save();}
+async function shrinkTo(room){busy=true;sfx('shrink');setF('geschrumpft');await fadeOut('Nanosonde aktiviert …\nVerkleinerung auf Zellgröße');enterRoom(room,60,150);await fadeIn();
+  await say([['Erzähler','Um dich herum wachsen grüne Wände in die Höhe. Du schwebst unter einem Blatt, vor dir die untere Epidermis.'],['ORBI','Verbindung steht. Ich höre dich auch hier unten. Die Zellen hier sind … nun ja, sie reden. Viel Glück.']]);busy=false;}
+async function zoomTo(room,txt){busy=true;sfx('shrink');await fadeOut(txt);enterRoom(room,30,40);await fadeIn();
+  if(room==='thylakoid')await say([['Erzähler','Du schwebst im Stroma eines Chloroplasten. Unter dir verläuft die Membran eines Thylakoids, dahinter liegt sein Innenraum, das Lumen.'],['ORBI','Hier läuft die Lichtreaktion. Alles steht still. Sprich mit den Figuren in der Membran.']]);busy=false;}
+
+/* ---------- Finale ---------- */
+async function finale(){busy=true;
+  await say([['Ruby','Das Karussell dreht sich! Ich bin wach! CO₂ rein, Zucker raus!'],['ORBI','Fotosyntheserate in Kuppel 3: 92 % und steigend. Gute Arbeit da unten. Ich hole dich zurück.']]);
+  sfx('grow');await fadeOut('Rückkehr auf Originalgröße …');setF('end');enterRoom('gewaechs',150);bgCache={};await fadeIn();
+  await say([['Erzähler','Ein paar Stunden später. Der Sturm draußen tobt noch, aber in Kuppel 3 stehen die Pflanzen wieder aufrecht.'],['ORBI','Sauerstoff in der Station: 20,9 %. Die Crew atmet auf. Wortwörtlich.'],['Du','Dann schreibe ich den Missionsbericht.']]);
+  busy=false;report();}
+function report(){const min=Math.max(1,Math.round((Date.now()-S.t0)/60000));const code=(S.letters.length===7?'GLUCOSE':S.letters)+'-'+S.hints+(F('bonus')?'★':'');
+  openPanel('Missionsbericht · Kuppel 3',`
+  <div class="cols"><div>
+   <div class="box"><b>Was du repariert hast</b><ol style="margin:6px 0 0;padding-left:20px">
+    <li><b>Labor:</b> Das Chromatogramm zeigt alle vier Blattfarbstoffe. Die Pigmente waren in Ordnung.</li>
+    <li><b>Gewächshaus:</b> Rot-blaues Licht statt Grün, passend zum Wirkungsspektrum.</li>
+    <li><b>Technikraum:</b> Erst die Temperatur, dann das CO₂: Immer der Faktor, der am stärksten begrenzt, bestimmt die Rate.</li>
+    <li><b>Blatt:</b> Wasser für die Schließzellen. Die Spaltöffnungen öffnen sich, CO₂ gelangt ins Blatt.</li>
+    <li><b>Thylakoid:</b> Licht regt das Fotosystem an, Wasser wird gespalten (O₂!), Elektronen laufen über die Transportkette, H⁺ sammeln sich im Lumen, NADPH und über die ATP-Synthase ATP entstehen.</li>
+    <li><b>Stroma:</b> Der Calvin-Zyklus fixiert CO₂, reduziert mit ATP und NADPH und regeneriert RuBP.</li></ol></div>
+   <div class="box" style="margin-top:10px;text-align:center;font-size:18px">6 CO₂ + 12 H₂O &nbsp;→<sub>Licht</sub>&nbsp; C₆H₁₂O₆ + 6 O₂ + 6 H₂O</div>
+  </div><div>
+   <div class="box" style="text-align:center"><div style="color:#a3aed0">Abschlusscode für deine Lehrkraft</div><div style="font-size:30px;font-weight:bold;color:#f2c230;letter-spacing:.12em;margin:6px 0">${code}</div>
+    <div style="color:#a3aed0;font-size:14px">Zahl hinter dem Code: benutzte ORBI-Hinweise${F('bonus')?' · ★ Bonus geschafft':''}<br>Spielzeit etwa ${min} min · Fehlversuche: ${S.errors}</div></div>
+   <p class="task" style="margin-top:12px"><b>Missionslogbuch:</b> Halte fest, welche Störung du auf welcher Ebene behoben hast, und erkläre an einem Beispiel, wie Makro- und Mikroebene zusammenhängen.</p>
+   ${F('bonus')?'':'<p class="note">★ Noch Zeit? In der Thylakoidmembran unten rechts wartet ein freiwilliger Bonusraum.</p>'}
+   <div class="row"><button class="btn go" id="again">Neues Spiel</button></div>
+  </div></div>`);
+  $('again').onclick=()=>{if(confirmReset()){closePanel();newGame();}};}
+function confirmReset(){return true;}
+
+/* ---------- Hinweise ---------- */
+function hintText(){
+  if(!F('p1'))return'Auf dem Labortisch läuft die Pigmentanalyse. Tippe den Tisch an.';
+  if(!F('p2'))return S.room==='gewaechs'?'Die LED-Steuerung hängt oben an der Decke.':'Geh durch die rechte Tür ins Gewächshaus und sieh dir die LED-Steuerung an der Decke an.';
+  if(!F('p3'))return S.room==='technik'?'Der Klimamonitor ist der große Bildschirm.':'Im Technikraum (linke Tür im Labor) steht der Klimamonitor.';
+  if(!F('geschrumpft')){
+    if(!has('ventilrad')&&!F('ventil'))return'Die Bewässerung ist abgedreht, und am Ventil fehlt das Handrad. Schau im Werkzeugschrank im Technikraum nach.';
+    if(!F('ventil'))return'Tippe unten das Ventilrad an und dann das Ventil im Gewächshaus.';
+    if(!has('blatt'))return'Nimm eine Blattprobe von den Pflanzen im Gewächshaus.';
+    return'Geh ins Labor zur Nanosonde. Tippe unten die Blattprobe an und dann die Sonde.';}
+  if(!F('p4'))return'Pip und Pop, die Schließzellen unten, sind schlapp. Tippe den Wasserkanister an und dann die beiden.';
+  if(S.room==='blatt')return'Oben links geht es in eine Palisadenzelle.';
+  if(S.room==='bonus')return'Das ist der freiwillige Bonusraum. Oben links geht es zurück.';
+  if(!F('lumi'))return'Sprich mit Lumi, dem Fotosystem in der Membran links.';
+  if(!F('aquin'))return'Aquin, das Wassermolekül, wartet unten im Lumen.';
+  if(!F('p5'))return'Tippe auf die drei blauen Proteine in der Membran: die Elektronen-Staffel.';
+  if(!F('p6'))return'Turbo, die ATP-Synthase rechts, will etwas über Protonen wissen.';
+  if(S.room==='thylakoid')return'Oben rechts geht es ins Stroma.';
+  if(!F('ruby'))return'Weck Ruby, das Enzym links neben dem Karussell.';
+  return'Tippe auf das Calvin-Karussell und belade die Stationen.';}
+async function hint(){S.hints++;save();await say([['ORBI',hintText()]]);}
+$('bHint').onclick=async()=>{if(!started||busy||dlgOpen)return;busy=true;await hint();busy=false;};
+$('bLupe').onclick=()=>{if(!started)return;showHS=performance.now()+2500;sfx('click');};
+
+/* ---------- Menü / Start ---------- */
+$('bMenu').onclick=()=>{if(!started)return;
+  openPanel('Menü',`<div class="row"><button class="btn" id="mRes">Weiterspielen</button><button class="btn" id="mNew">Neues Spiel (Fortschritt löschen)</button></div>
+  <div class="box" style="margin-top:10px"><b>So spielst du</b><ul style="margin:6px 0 0;padding-left:20px">
+  <li>Tippe auf Dinge im Bild: Deine Figur geht hin und untersucht oder benutzt sie.</li>
+  <li>Gegenstand benutzen: unten im Inventar antippen, dann das Ziel im Bild.</li>
+  <li>🔍 zeigt kurz alle Stellen, die man antippen kann. ORBI gibt Hinweise.</li>
+  <li>Der Spielstand wird automatisch auf diesem Gerät gespeichert.</li></ul></div>
+  <p class="note">Eigene Geschichte, eigene Figuren und eigene Pixelgrafik. Fachliche Modelle sind vereinfacht, Zahlenwerte sind Modellwerte. Inhalte über dem grundlegenden Niveau sind mit ★ markiert.</p>`);
+  $('mRes').onclick=()=>closePanel();$('mNew').onclick=()=>{if($('mNew').dataset.sure){closePanel();newGame();}else{$('mNew').dataset.sure=1;$('mNew').textContent='Wirklich? Nochmal tippen';}};};
+function newGame(){S=fresh();bgCache={};renderInv();updateTop();enterRoom('labor',150);save();intro();}
+async function intro(){busy=true;
+  await say([['Erzähler','Sol 214. Seit drei Tagen tobt ein Staubsturm über der Marsstation. Die Solarpaneele liefern kaum noch Strom.'],
+   ['ORBI','Guten Morgen. Ich bin ORBI, der Bordcomputer. Schlechte Nachrichten: In Kuppel 3 haben die Pflanzen fast aufgehört, Fotosynthese zu betreiben.'],
+   ['ORBI','Der Sauerstoff in der Station sinkt: 19,8 % und fallend. Die Crew braucht Kuppel 3.'],
+   ['Du','Was ist passiert?'],
+   ['ORBI','Das Notprogramm hat im Sturm Strom gespart: Licht, Heizung und Bewässerung laufen auf Minimum. Vielleicht ist noch mehr kaputt.'],
+   ['ORBI','Bevor du ins Gewächshaus darfst, verlangt das Protokoll eine Pigmentanalyse: Sind die Blätter selbst geschädigt? Die Probe liegt auf dem Labortisch.'],
+   ['ORBI','Tipp: Tippe auf Dinge im Bild. Wenn du nicht weiterweißt, frag mich unten rechts.']]);busy=false;}
+function titleScreen(){const t=$('title');t.style.display='flex';const sv=load();
+  t.innerHTML=`<p><b style="color:#f2c230">Ein Fotosynthese-Abenteuer</b> · etwa 25 Minuten · Spielstand wird auf diesem Gerät gespeichert</p><div class="tb">${sv?'<button class="bigbtn" id="tCont">Weiterspielen</button>':''}<button class="bigbtn" id="tNew">${sv?'Neues Spiel':'Spiel starten'}</button></div>`;
+  if(sv)$('tCont').onclick=()=>{S=sv;t.style.display='none';started=true;bgCache={};renderInv();updateTop();enterRoom(S.room,S.room==='labor'?150:null,null);};
+  $('tNew').onclick=()=>{t.style.display='none';started=true;newGame();};}
+
+/* ---------- Hauptschleife ---------- */
+let last=performance.now(),T=0;
+function drawTitle(t){R(0,0,W,H,'#120806');for(let i=0;i<60;i++)P((i*71)%W,(i*37)%90,i%5?'#5a3a30':'#fff');
+  ell(160,150,150,40,'#7a2e18');R(0,150,W,30,'#7a2e18');dith(0,130,W,50,'#c8562a',3);
+  // Kuppeln
+  ell(110,128,40,26,'#3d7f99');ell(110,128,38,24,'#2a5a70');dith(72,104,76,24,'#8fd4e0',4);R(70,128,82,10,'#7a2e18');
+  ell(200,132,28,18,'#3d7f99');ell(200,132,26,16,'#2a5a70');R(170,132,60,10,'#7a2e18');
+  // Pflanzen in Kuppel
+  for(let i=0;i<5;i++)plant(92+i*9,127,10,0.2,t,'');
+  // Sturm
+  for(let i=0;i<120;i++){const x=(i*29+t*90*(1+(i%3)))%W,y=(i*13+Math.sin(t+i)*5)%140;P(x,y,i%2?'#e88c4e':'#c8562a');}
+  // Titel
+  ptxtBig('NOTFALL',100,24,'#f2c230');ptxtBig('IN KUPPEL 3',72,46,'#f2c230');
+  if(Math.floor(t*2)%2)ptxt('ALARM: O2 SINKT',130,72,'#e04040');}
+function ptxtBig(s,x,y,c){// doppelte Größe
+  let cx=x;for(const ch of s){const f=FONT[ch]||FONT[' '];for(let r=0;r<5;r++){const v=parseInt(f[r],16);for(let b=0;b<3;b++)if(v&(4>>b)){R(cx+b*3,y+r*3,3,3,'#000');R(cx+b*3-1,y+r*3-1,3,3,c);}}cx+=13;}}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+  if(!started){drawTitle(T);requestAnimationFrame(loop);return;}
+  const room=ROOMS[S.room];const key=bgKey();
+  if(!bgCache[key]){const off=document.createElement('canvas');off.width=W;off.height=H;const saveG=g;
+    // im Offscreen zeichnen
+    const oc=off.getContext('2d');drawInto(oc,()=>room.bg());bgCache={[key]:off};}
+  g.drawImage(bgCache[key],0,0);
+  room.dyn(T);
+  // Bewegung
+  const dx=player.tx-player.x,dy=player.ty-player.y,dist=Math.hypot(dx,dy),sp=(room.macro?60:70)*dt;
+  if(dist>1){player.x+=dx/dist*Math.min(sp,dist);player.y+=dy/dist*Math.min(sp,dist);if(Math.abs(dx)>0.5)player.dir=dx>0?1:-1;player.walkT+=dt;}
+  else{player.x=player.tx;player.y=player.ty;player.walkT=0;if(pending){const h=pending;pending=null;arrive(h);}}
+  if(room.macro)drawPlayer(Math.round(player.x),Math.round(player.y),player.dir,player.walkT);else drawProbe(Math.round(player.x),Math.round(player.y),T);
+  // Lupe
+  if(performance.now()<showHS){room.hs.forEach(h=>{const[a,b,w,hh]=h.r;g.strokeStyle=Math.floor(T*6)%2?'#f2c230':'#fff';g.lineWidth=1;g.strokeRect(a+.5,b+.5,w-1,hh-1);});}
+  requestAnimationFrame(loop);}
+function drawInto(ctx,fn){const old=g;window.__g=ctx;gSwap(ctx);try{fn();}finally{gSwap(old);}}
+function gSwap(ctx){g=ctx;}
+
+/* Debug-/Testschnittstelle */
+window.G={get S(){return S;},F,go,enterRoom,ROOMS,give,setF,hintText};
+
+fit();renderInv();titleScreen();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
